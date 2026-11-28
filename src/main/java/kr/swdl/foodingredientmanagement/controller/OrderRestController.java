@@ -1,7 +1,7 @@
 package kr.swdl.foodingredientmanagement.controller;
 
 import com.github.pagehelper.PageInfo;
-import kr.swdl.foodingredientmanagement.controller.request.OrderDetailDateUpdateDTO;
+import kr.swdl.foodingredientmanagement.controller.request.*;
 import kr.swdl.foodingredientmanagement.dto.*;
 import kr.swdl.foodingredientmanagement.repository.vo.*;
 import kr.swdl.foodingredientmanagement.security.AppUserDetails;
@@ -21,7 +21,7 @@ import java.util.Map;
 @RestController
 @Slf4j
 @RequiredArgsConstructor
-public class HQOrderRestController {
+public class OrderRestController {
     private final OrderService orderService;
 
     @GetMapping("/api/v1/hq/orders/status")
@@ -45,7 +45,7 @@ public class HQOrderRestController {
 
     @GetMapping("/api/v1/hq/orders")
     public ResponseEntity<PageInfo<OrderRequestDTO>> getOrderList(
-            @ModelAttribute OrderSearchDTO search,
+            @ModelAttribute OrderSearchRequestDTO search,
             @AuthenticationPrincipal AppUserDetails userDetails) {
 
         // 로그인한 본사 직원 ID
@@ -185,7 +185,7 @@ public class HQOrderRestController {
     }
 
     @PostMapping("/api/v1/store/orders")
-    public ResponseEntity<Map<String, Object>> registerStoreOrder(
+    public ResponseEntity<Map<String, Object>> addStoreOrder(
             @RequestBody OrderRegisterRequestDTO request,
             @AuthenticationPrincipal AppUserDetails userDetails) {
 
@@ -210,7 +210,7 @@ public class HQOrderRestController {
                 .storeId(userDetails.getStoreId())
                 .build();
 
-        Long orderId = orderService.registerOrder(order, items);
+        Long orderId = orderService.addOrder(order, items);
 
         log.info("발주 등록 완료");
         log.info("생성된 발주 번호: {}", orderId);
@@ -241,12 +241,18 @@ public class HQOrderRestController {
 
     @PutMapping("/api/v1/store/orders/dates")
     public ResponseEntity<Map<String, Object>> updateOrderDate(
-            @RequestBody OrderDetailDateUpdateDTO dto) {
+            @RequestBody OrderDetailDateUpdateDTO dto,
+            @AuthenticationPrincipal AppUserDetails userDetails) {
 
         log.info("===== 직영점 발주 품목 날짜 수정 API =====");
         log.info("발주 상세 번호: {}", dto.getOrderDetailId());
 
-        int result = orderService.updateOrderDate(dto);
+        // 로그인한 사용자의 매장 ID
+        Long storeId = userDetails.getStoreId();
+
+        log.info("로그인 매장 ID: {}", storeId);
+
+        int result = orderService.updateOrderDate(dto, storeId);
 
         Map<String, Object> response = new HashMap<>();
 

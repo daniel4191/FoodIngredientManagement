@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 @RequiredArgsConstructor
 @Slf4j
-public class HQOrderController {
+public class OrderController {
 
     // ================= 본사 발주 관리 =================
 

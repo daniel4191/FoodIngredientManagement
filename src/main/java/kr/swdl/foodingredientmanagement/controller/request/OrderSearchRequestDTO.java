@@ -1,11 +1,11 @@
-package kr.swdl.foodingredientmanagement.dto;
+package kr.swdl.foodingredientmanagement.controller.request;
 
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
-public class OrderSearchDTO {
+public class OrderSearchRequestDTO {
 
     private String searchType;
     private String searchKeyword;

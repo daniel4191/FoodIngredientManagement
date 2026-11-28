@@ -3,6 +3,8 @@ package kr.swdl.foodingredientmanagement.service;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import kr.swdl.foodingredientmanagement.controller.request.OrderDetailDateUpdateDTO;
+import kr.swdl.foodingredientmanagement.controller.request.OrderDetailRequestDTO;
+import kr.swdl.foodingredientmanagement.controller.request.OrderRequestDTO;
 import kr.swdl.foodingredientmanagement.dto.*;
 import kr.swdl.foodingredientmanagement.repository.OrderDetailsRepository;
 import kr.swdl.foodingredientmanagement.repository.OrderRepository;
@@ -25,7 +27,7 @@ public class OrderService {
     private final OrderDetailsRepository orderDetailsRepository;
 
     @Transactional
-    public Long registerOrder(OrderRequestDTO orderDTO, List<OrderDetailRequestDTO> detailList) {
+    public Long addOrder(OrderRequestDTO orderDTO, List<OrderDetailRequestDTO> detailList) {
 
         log.info("===== 발주 등록 시작 =====");
 
@@ -39,6 +41,7 @@ public class OrderService {
             Long ingredientId = detail.getIngredientId();
             Integer orderQuantity = detail.getOrderQuantity();
             Integer supplyQuantity = detail.getSupplyQuantity();
+
             Integer currentQuantity =
                     orderRepository.selectCurrentQuantity(ingredientId);
 
@@ -67,31 +70,53 @@ public class OrderService {
             }
         }
 
-        // 2. 발주 마스터 등록
-        int result = orderRepository.insertOrder(orderDTO);
+        // 2. DTO → VO 변환
+        OrderVO orderVO = OrderVO.builder()
+                .userId(orderDTO.getUserId())
+                .storeId(orderDTO.getStoreId())
+                .build();
+
+        // 3. 발주 마스터 등록
+        int result = orderRepository.addOrder(orderVO);
 
         if (result != 1) {
             throw new IllegalStateException("발주 등록 실패");
         }
 
-        Long orderId = orderDTO.getOrderId();
+        // 4. 생성된 발주 번호 조회
+        Long orderId = orderVO.getOrderId();
+
+        if (orderId == null) {
+            throw new IllegalStateException("발주 번호 생성에 실패했습니다.");
+        }
 
         log.info("발주 번호 생성: {}", orderId);
 
-        // 3. 발주 상세 등록
+        // 5. 발주 상세 등록
         for (OrderDetailRequestDTO detail : detailList) {
 
-            detail.setOrderId(orderId);
+            // DTO → VO 변환
+            OrderDetailVO detailVO = OrderDetailVO.builder()
+                    .ingredientId(detail.getIngredientId())
+                    .orderQuantity(detail.getOrderQuantity())
+                    .supplyPrice(detail.getSupplyPrice())
+                    .orderPrice(detail.getOrderPrice())
+                    .orderId(orderId)
+                    .build();
 
             int detailResult =
-                    orderDetailsRepository.insertOrderDetail(detail);
+                    orderDetailsRepository.addOrderDetail(detailVO);
 
             if (detailResult != 1) {
                 throw new IllegalStateException("발주 상세 등록 실패");
             }
+
+            log.info("발주 상세 등록 완료 - 식재료 ID: {}, 발주 수량: {}",
+                    detailVO.getIngredientId(),
+                    detailVO.getOrderQuantity());
         }
 
-        // 4. 발주 총금액 갱신
+        // 6. 발주 총금액 갱신
         int priceResult =
                 orderDetailsRepository.updateOrderTotalPrice(orderId);
 
@@ -120,7 +145,7 @@ public class OrderService {
     }
 
     @Transactional
-    public int updateOrderDate(OrderDetailDateUpdateDTO dto) {
+    public int updateOrderDate(OrderDetailDateUpdateDTO dto, Long storeId) {
 
         log.info("===== 발주 품목 제조일자 및 입고일자 수정 =====");
         log.info("발주 상세 번호: {}", dto.getOrderDetailId());
@@ -128,18 +153,15 @@ public class OrderService {
         log.info("입고일자: {}", dto.getStoreAt());
 
         // DTO → VO 변환
-        OrderDetailDateUpdateVO vo = new OrderDetailDateUpdateVO();
+        OrderDetailDateUpdateVO vo = OrderDetailDateUpdateVO.builder()
+                .orderDetailId(dto.getOrderDetailId())
+                .manufactureAt(dto.getManufactureAt())
+                .storeAt(dto.getStoreAt())
+                .storeId(storeId)
+                .build();
 
-        vo.setOrderDetailId(dto.getOrderDetailId());
-        vo.setManufactureAt(dto.getManufactureAt());
-        vo.setStoreAt(dto.getStoreAt());
-
-        // DB 수정
-        int result = orderDetailsRepository.updateOrderDetailsDates(
-                vo.getOrderDetailId(),
-                vo.getManufactureAt(),
-                vo.getStoreAt()
-        );
+// DB 수정
+        int result = orderDetailsRepository.updateOrderDetailsDates(vo);
 
         if (result != 1) {
             throw new IllegalStateException("발주 품목 날짜 수정에 실패했습니다.");
@@ -228,13 +250,15 @@ public class OrderService {
                             new IllegalArgumentException("발주 품목을 찾을 수 없습니다.")
                     );
 
-            // 3. 발주 상태 변경
-            int result = orderDetailsRepository.updateOrderDetailStatus(
-                    orderId,
-                    item.getOrderDetailId(),
-                    status,
-                    item.getRejectReason()
-            );
+            // 3. DTO → VO 변환
+            OrderStatusVO vo = new OrderStatusVO();
+            vo.setOrderId(orderId);
+            vo.setOrderDetailId(item.getOrderDetailId());
+            vo.setOrderStatus(status);
+            vo.setRejectReason(item.getRejectReason());
+
+            // 4. 발주 상태 변경
+            int result = orderDetailsRepository.updateOrderDetailStatus(vo);
 
             if (result == 0) {
                 throw new IllegalArgumentException(
@@ -242,7 +266,7 @@ public class OrderService {
                 );
             }
 
-            // 4. 승인인 경우에만 재고 차감
+            // 5. 승인인 경우에만 재고 차감
             if ("승인".equals(status)) {
 
                 int stockResult = orderDetailsRepository.updateIngredientStock(
@@ -261,7 +285,7 @@ public class OrderService {
                     item.getOrderDetailId(), status, result);
         }
 
-        // 5. 발주 전체 상태 계산
+        // 6. 발주 전체 상태 계산
         List<String> statuses =
                 orderDetailsRepository.getOrderDetailStatuses(orderId);
 
@@ -306,20 +330,28 @@ public class OrderService {
         int size = search.getSize() == null || search.getSize() < 1
                 ? 8 : search.getSize();
 
-        search.setPage(page);
-        search.setSize(size);
+        // DTO → VO 변환
+        OrderStoreSearchVO vo = new OrderStoreSearchVO();
+        vo.setStoreId(search.getStoreId());
+        vo.setOrderId(search.getOrderId());
+        vo.setStartDate(search.getStartDate());
+        vo.setEndDate(search.getEndDate());
+        vo.setDateType(search.getDateType());
+        vo.setOrderStatus(search.getOrderStatus());
+        vo.setPage(page);
+        vo.setSize(size);
 
         // 페이지네이션 시작
         PageHelper.startPage(page, size);
 
         // 발주 목록 조회
         List<OrderRequestDTO> list =
-                orderRepository.getStoreOrderList(search);
+                orderRepository.getStoreOrderList(vo);
 
         // PageInfo 생성
         PageInfo<OrderRequestDTO> pageInfo = new PageInfo<>(list);
 
-        log.info("조회 직영점 ID: {}", search.getStoreId());
+        log.info("조회 직영점 ID: {}", vo.getStoreId());
         log.info("현재 페이지: {}", pageInfo.getPageNum());
         log.info("페이지당 조회 건수: {}", pageInfo.getPageSize());
         log.info("전체 데이터: {}", pageInfo.getTotal());

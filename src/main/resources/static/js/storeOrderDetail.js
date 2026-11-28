@@ -157,7 +157,7 @@ document.addEventListener('DOMContentLoaded', function () {
             `;
 
             const response = await fetch(
-                `/api/v1/store/orders/${orderId}/items?storeId=${storeId}`
+                `/api/v1/store/orders/${orderId}/items`
             );
 
             if (!response.ok) {
@@ -323,23 +323,23 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // ----------------------------------------
-    // 8. 날짜 및 시간 입력 셀 생성
-    // ----------------------------------------
+// 8. 제조일자 및 입고일자 입력 셀 생성
+// ----------------------------------------
     function addDateCell(tr, dateValue, fieldName, orderDetailId, enabled) {
 
         const td = document.createElement('td');
         const input = document.createElement('input');
 
-        // 날짜 + 시간 입력
-        input.type = 'datetime-local';
+        // 날짜만 입력
+        input.type = 'date';
         input.className = 'form-control form-control-sm';
 
         input.dataset.field = fieldName;
         input.dataset.orderDetailId = orderDetailId;
 
-        // 기존 DB 날짜 표시
+        // 기존 DB 날짜 표시 (YYYY-MM-DD)
         input.value = dateValue
-            ? String(dateValue).substring(0, 16)
+            ? String(dateValue).substring(0, 10)
             : '';
 
         // 승인된 품목만 입력 가능
@@ -378,7 +378,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const detail = orderDetails.get(orderDetailId);
 
                 detail[input.dataset.field] = input.value
-                    ? input.value + ':00'
+                    ? input.value + 'T00:00:00.000+09:00'
                     : null;
             });
 
@@ -426,6 +426,18 @@ document.addEventListener('DOMContentLoaded', function () {
                 console.log('[직영점] 날짜 수정 결과:', results);
 
                 alert('제조일자 및 입고일자가 저장되었습니다.');
+
+                // 발주 목록 새로고침
+                if (typeof window.refreshStoreOrderList === 'function') {
+                    await window.refreshStoreOrderList();
+                } else {
+                    console.error(
+                        '[직영점] 발주 목록 새로고침 함수를 찾을 수 없습니다.'
+                    );
+                }
+
+                // 상세 모달 닫기
+                bootstrap.Modal.getInstance(detailModal)?.hide();
 
             } catch (error) {
 
@@ -483,14 +495,11 @@ document.addEventListener('DOMContentLoaded', function () {
             return '-';
         }
 
-        return parsedDate.toLocaleString('ko-KR', {
+        return parsedDate.toLocaleDateString('ko-KR', {
             timeZone: 'Asia/Seoul',
             year: 'numeric',
             month: '2-digit',
-            day: '2-digit',
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false
+            day: '2-digit'
         });
     }
 

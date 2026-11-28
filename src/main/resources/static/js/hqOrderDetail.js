@@ -440,9 +440,10 @@ document.addEventListener('DOMContentLoaded', function () {
             reasonInput.placeholder = '사유';
             reasonInput.value = item.rejectReason ?? '';
 
-            reasonInput.disabled = select.value !== '거절';
+// 대기 상태에서만 거절 사유 입력 가능
+            reasonInput.disabled = item.orderStatus !== '대기';
 
-            // 상태 변경에 따른 사유 입력 활성화
+// 상태 변경에 따른 사유 입력 활성화
             select.addEventListener('change', function () {
 
                 if (select.value === '거절') {

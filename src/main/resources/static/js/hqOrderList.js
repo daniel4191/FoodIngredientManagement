@@ -56,9 +56,6 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             const data = await response.json();
-
-            console.log('[본사] 발주 목록 조회 결과:', data);
-
             renderOrderList(data);
             renderPagination(data);
 
@@ -370,7 +367,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const data = await response.json();
 
-            console.log('[본사] 상태별 건수 조회 결과:', data);
 
             renderOrderStatusCount(data);
 

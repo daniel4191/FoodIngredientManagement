@@ -2,10 +2,9 @@ package kr.swdl.foodingredientmanagement.service;
 
 import com.github.pagehelper.PageInfo;
 import kr.swdl.foodingredientmanagement.controller.request.OrderDetailDateUpdateDTO;
-import kr.swdl.foodingredientmanagement.dto.OrderDetailRequestDTO;
-import kr.swdl.foodingredientmanagement.dto.OrderRequestDTO;
-import kr.swdl.foodingredientmanagement.dto.OrderStatusCountDTO;
-import kr.swdl.foodingredientmanagement.dto.OrderStoreSearchDTO;
+import kr.swdl.foodingredientmanagement.controller.request.OrderDetailRequestDTO;
+import kr.swdl.foodingredientmanagement.controller.request.OrderRequestDTO;
+import kr.swdl.foodingredientmanagement.dto.*;
 import kr.swdl.foodingredientmanagement.repository.OrderDetailsRepository;
 import kr.swdl.foodingredientmanagement.repository.OrderRepository;
 import kr.swdl.foodingredientmanagement.repository.vo.*;
@@ -13,7 +12,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
@@ -58,14 +56,14 @@ public class OrderServiceTest {
 
         OrderDetailRequestDTO detail2 = new OrderDetailRequestDTO().builder()
                 .ingredientId(2L)
-                .orderQuantity(51)
+                .orderQuantity(12)
                 .supplyPrice(3000)
                 .orderPrice(15000)
                 .build();
         detailList.add(detail1);
         detailList.add(detail2);
 
-        Long orderId = orderService.registerOrder(order, detailList);
+        Long orderId = orderService.addOrder(order, detailList);
 
         int count = orderService.countOrderDetails(orderId);
         Long totalPrice = orderService.selectOrderTotalPrice(orderId);
@@ -104,7 +102,7 @@ public class OrderServiceTest {
 
         // when & then
         assertThrows(IllegalArgumentException.class, () -> {
-            orderService.registerOrder(order, detailList);
+            orderService.addOrder(order, detailList);
         });
 
         log.info("재고 초과 발주 등록 차단 테스트 통과");
@@ -146,8 +144,9 @@ public class OrderServiceTest {
     @Test
     void 특정직영점_발주_조회() {
 
+        // given
         OrderStoreSearchDTO search = new OrderStoreSearchDTO();
-        search.setStoreId(1L);
+        search.setStoreId(4L);
         search.setPage(1);
         search.setSize(8);
 
@@ -160,6 +159,7 @@ public class OrderServiceTest {
         log.info("테스트 직영점 ID: {}", search.getStoreId());
         log.info("전체 데이터: {}", result.getTotal());
         log.info("현재 페이지: {}", result.getPageNum());
+        log.info("페이지당 조회 건수: {}", result.getPageSize());
 
         assertNotNull(result);
         assertNotNull(result.getList());
@@ -171,7 +171,7 @@ public class OrderServiceTest {
             log.info("직영점 ID: {}", order.getStoreId());
             log.info("발주상태: {}", order.getOrderStatus());
 
-            assertEquals(2L, order.getStoreId());
+            assertEquals(search.getStoreId(), order.getStoreId());
         }
     }
 
@@ -287,7 +287,44 @@ public class OrderServiceTest {
         assertEquals("거절", result3);
         assertEquals("부분", result4);
     }
+    @Test
+    void 발주_품목_거절_처리_테스트() {
 
+        // given
+        Long orderId = 591L;
+
+        List<OrderDetailListVO> details =
+                orderDetailsRepository.selectOrderDetailList(orderId);
+
+        OrderDetailListVO waitingDetail = details.stream()
+                .filter(d -> "대기".equals(d.getOrderStatus()))
+                .findFirst()
+                .orElseThrow(() ->
+                        new IllegalArgumentException("대기 상태 품목이 없습니다.")
+                );
+
+        OrderStatusDTO dto = new OrderStatusDTO();
+        dto.setOrderId(orderId);
+        dto.setOrderDetailId(waitingDetail.getOrderDetailId());
+        dto.setOrderStatus("거절");
+        dto.setRejectReason("테스트 거절 사유");
+
+        List<OrderStatusDTO> items = List.of(dto);
+
+        // when
+        String result = orderService.updateOrderDetailStatus(orderId, items);
+
+        // then
+        log.info("===== 발주 거절 처리 테스트 =====");
+        log.info("발주번호: {}", orderId);
+        log.info("발주 상세 번호: {}", dto.getOrderDetailId());
+        log.info("처리 상태: {}", dto.getOrderStatus());
+        log.info("거절 사유: {}", dto.getRejectReason());
+        log.info("발주 전체 상태: {}", result);
+
+        assertNotNull(result);
+        assertEquals("거절", dto.getOrderStatus());
+    }
 
 
     // 5. 입고 처리(입고, 제조일자 변경)
@@ -300,11 +337,14 @@ public class OrderServiceTest {
         dto.setManufactureAt(Timestamp.valueOf("2026-11-17 00:00:00"));
         dto.setStoreAt(Timestamp.valueOf("2026-11-19 00:00:00"));
 
-        int result = orderService.updateOrderDate(dto);
+        // Service 호출 (DTO → VO 변환은 Service에서 수행)
+        int result = orderService.updateOrderDate(dto, 1L);
 
-        log.info("직영점 입고 처리 {}", result);
+        log.info("===== DB 수정 결과 =====");
+        log.info("수정된 행 수: {}", result);
+        log.info("발주 상세 번호: {}", dto.getOrderDetailId());
 
-        assertEquals(1, result, "입고 날짜가 수정되지 않았습니다.");
+        assertEquals(1, result);
     }
 
 

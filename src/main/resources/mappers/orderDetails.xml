@@ -18,8 +18,8 @@
     </select>
 
 
-    <insert id="insertOrderDetail"
-            parameterType="kr.swdl.foodingredientmanagement.repository.vo.OrderDetailRequestVO"
+    <insert id="addOrderDetail"
+            parameterType="kr.swdl.foodingredientmanagement.repository.vo.OrderDetailVO"
             useGeneratedKeys="true"
             keyProperty="orderDetailId">
         INSERT INTO order_details (
@@ -65,7 +65,9 @@
         WHERE order_id = #{orderId}
     </select>
 
-    <update id="updateOrderDetailStatus">
+    <update id="updateOrderDetailStatus"
+            parameterType="kr.swdl.foodingredientmanagement.repository.vo.OrderStatusVO">
+
         UPDATE order_details
         SET
         order_status = #{orderStatus},
@@ -76,7 +78,9 @@
         END
         WHERE order_detail_id = #{orderDetailId}
         AND order_status = '대기'
+
     </update>
+
     <select id="selectOrderDetailList"
             parameterType="long"
             resultType="kr.swdl.foodingredientmanagement.repository.vo.OrderDetailListVO">
@@ -170,11 +174,11 @@
         od.manufacture_at AS manufactureAt,
         od.store_at AS storeAt
         FROM order_details od
-        JOIN orders o
+        LEFT  JOIN orders o
         ON o.order_id = od.order_id
-        JOIN ingredients i
+        LEFT  JOIN ingredients i
         ON od.ingredient_id = i.ingredient_id
-        JOIN users u
+        LEFT  JOIN users u
         ON o.user_id = u.user_id
         WHERE o.order_id = #{orderId}
         AND o.store_id = #{storeId}
@@ -188,15 +192,20 @@
         AND supply_quantity >= #{orderQuantity}
     </update>
 
-    <update id="updateOrderDetailsDates">
+    <update id="updateOrderDetailsDates"
+            parameterType="kr.swdl.foodingredientmanagement.repository.vo.OrderDetailDateUpdateVO">
+
         UPDATE order_details od
         JOIN orders o
         ON o.order_id = od.order_id
+
         SET
         od.manufacture_at = #{manufactureAt},
         od.store_at = #{storeAt}
+
         WHERE od.order_detail_id = #{orderDetailId}
         AND o.store_id = #{storeId}
         AND od.order_status = '승인'
+
     </update>
 </mapper>

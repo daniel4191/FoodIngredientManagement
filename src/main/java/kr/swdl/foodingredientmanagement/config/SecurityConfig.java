@@ -22,13 +22,12 @@ public class SecurityConfig {
                 auth
                         .requestMatchers(
                                 "/loginView",
-                                "/join",
                                 "/css/**",
                                 "/js/**",
                                 "/vendor/**",
                                 "/images/**"
                         ).permitAll()
-
+                        .requestMatchers("/join").hasRole("HQ_ADMIN")
                         .requestMatchers("/hq/admin/**").hasRole("HQ_ADMIN")
                         .requestMatchers("/hq/**").hasAnyRole("HQ", "HQ_ADMIN")
                         .requestMatchers("/store/**").hasAnyRole("HQ", "HQ_ADMIN","STORE")

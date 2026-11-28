@@ -5,11 +5,11 @@
 
 <mapper namespace="kr.swdl.foodingredientmanagement.repository.OrderRepository">
 
-    <insert id="insertOrder"
-            parameterType="kr.swdl.foodingredientmanagement.dto.OrderRequestDTO"
+    <insert id="addOrder"
+            parameterType="kr.swdl.foodingredientmanagement.repository.vo.OrderVO"
             useGeneratedKeys="true"
-            keyProperty="orderId"
-    >
+            keyProperty="orderId">
+
         INSERT INTO orders (
         order_at,
         app_at,
@@ -21,9 +21,10 @@
         NOW(),
         NULL,
         0,
-        NULL,
+        #{userId},
         #{storeId}
-        );
+        )
+
     </insert>
 
 
@@ -48,7 +49,7 @@
 
 
     <select id="getOrderList"
-            resultType="kr.swdl.foodingredientmanagement.dto.OrderRequestDTO">
+            resultType="kr.swdl.foodingredientmanagement.controller.request.OrderRequestDTO">
 
         SELECT
         o.order_id AS orderId,
@@ -337,7 +338,7 @@
     </select>
 
     <select id="getStoreOrderList"
-            resultType="kr.swdl.foodingredientmanagement.dto.OrderRequestDTO">
+            resultType="kr.swdl.foodingredientmanagement.controller.request.OrderRequestDTO">
 
         SELECT
         o.order_id AS orderId,

@@ -1,6 +1,5 @@
 package kr.swdl.foodingredientmanagement.repository;
 
-import kr.swdl.foodingredientmanagement.dto.OrderRequestDTO;
 import kr.swdl.foodingredientmanagement.dto.OrderStatusCountDTO;
 import kr.swdl.foodingredientmanagement.repository.vo.*;
 import lombok.extern.slf4j.Slf4j;
@@ -9,7 +8,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.sql.Timestamp;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.*;
@@ -29,18 +27,18 @@ public class OrderRepositoryTest {
 
     @Test
     void 발주_등록(){
-        OrderRequestDTO orderRequestDTO = OrderRequestDTO.builder()
-                .orderAt(Timestamp.valueOf(LocalDateTime.now()))
-                .storeName("강남점")
-                .firstIngredientName("양파")
-                .ingredientCount(10L)
-                .totalPrice(0)
-                .storeAt(Timestamp.valueOf(LocalDateTime.now()))
+        OrderVO orderVO = OrderVO.builder()
+                .userId(1L)
                 .storeId(1L)
                 .build();
-        int result = orderRepository.insertOrder(orderRequestDTO);
-        log.info("발주 등록 결과 : {} 건",result);
+
+        int result = orderRepository.addOrder(orderVO);
+
+        log.info("등록 결과: {}", result);
+        log.info("생성된 발주 번호: {}", orderVO.getOrderId());
+
         assertEquals(1, result);
+        assertNotNull(orderVO.getOrderId());
     }
 
     @Test
@@ -340,13 +338,20 @@ public class OrderRepositoryTest {
     @Test
     void 직영점_입고_제조_변경() {
 
-        int result = orderDetailsRepository.updateOrderDetailsDates(
-                34L,
-                Timestamp.valueOf("2026-11-17 09:00:00"),
-                Timestamp.valueOf("2026-11-19 14:30:00")
-        );
+        OrderDetailDateUpdateVO vo = OrderDetailDateUpdateVO.builder()
+                .orderDetailId(1L)
+                .manufactureAt(Timestamp.valueOf("2026-11-28 10:00:00"))
+                .storeAt(Timestamp.valueOf("2026-11-29 10:00:00"))
+                .storeId(1L)
+                .build();
 
-        log.info("입고, 제조일 변경 결과 : {}", result);
+        int result = orderDetailsRepository.updateOrderDetailsDates(vo);
+
+        log.info("수정 결과: {}", result);
+        log.info("발주 상세 번호: {}", vo.getOrderDetailId());
+        log.info("제조일자: {}", vo.getManufactureAt());
+        log.info("입고일자: {}", vo.getStoreAt());
+        log.info("매장 ID: {}", vo.getStoreId());
 
         assertEquals(1, result);
     }

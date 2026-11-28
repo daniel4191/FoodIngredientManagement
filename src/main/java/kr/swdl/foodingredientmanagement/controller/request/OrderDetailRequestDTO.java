@@ -1,11 +1,17 @@
-package kr.swdl.foodingredientmanagement.repository.vo;
+package kr.swdl.foodingredientmanagement.controller.request;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.sql.Timestamp;
 
 @Data
-public class OrderDetailRequestVO {
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+public class OrderDetailRequestDTO {
     private Long orderDetailId;
 
     private Long ingredientId;
@@ -25,6 +31,8 @@ public class OrderDetailRequestVO {
     private String orderStatus;
 
     private String rejectReason;
+
+    private Integer supplyQuantity;
 
     private Integer currentQuantity;
 

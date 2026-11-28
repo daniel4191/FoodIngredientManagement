@@ -1,16 +1,17 @@
 package kr.swdl.foodingredientmanagement.repository.vo;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.sql.Timestamp;
-
 @Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class OrderVO {
     private Long orderId;
-    private Timestamp orderAt;
-    private String storeName;
-    private String firstIngredientName;
-    private Long ingredientCount;
-    private Integer totalPrice;
-    private Timestamp storeAt;
+    private Long userId;
+    private Long storeId;
 }

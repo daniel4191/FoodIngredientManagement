@@ -1,10 +1,12 @@
-
 document.addEventListener('DOMContentLoaded', function () {
 
     const searchForm = document.getElementById('storeOrderSearchForm');
     const orderListBody = document.getElementById('storeOrderListBody');
     const pagination = document.getElementById('storeOrderPagination');
     const resetButton = document.getElementById('resetStoreOrderSearch');
+
+    // 현재 조회 페이지 기억
+    let currentPage = 1;
 
     if (!searchForm || !orderListBody || !pagination) {
         console.error('[직영점] 발주 목록 HTML 요소를 찾을 수 없습니다.');
@@ -39,6 +41,9 @@ document.addEventListener('DOMContentLoaded', function () {
     // 3. 발주 목록 AJAX 조회
     // ----------------------------------------
     async function fetchOrderList(page) {
+
+        // 현재 페이지 저장
+        currentPage = page;
 
         const formData = new FormData(searchForm);
         const params = new URLSearchParams(formData);
@@ -363,7 +368,18 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // ----------------------------------------
-    // 11. 최초 목록 조회
+    // 11. 외부에서 발주 목록 새로고침
+    // ----------------------------------------
+    window.refreshStoreOrderList = function () {
+
+        console.log('[직영점] 발주 목록 새로고침');
+
+        return fetchOrderList(currentPage);
+
+    };
+
+    // ----------------------------------------
+    // 12. 최초 목록 조회
     // ----------------------------------------
     fetchOrderList(1);
 
