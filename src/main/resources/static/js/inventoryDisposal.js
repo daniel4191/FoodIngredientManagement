@@ -1,4 +1,6 @@
-// 직영점 재고 → 폐기 요청 모달
+// 재고 → 폐기 요청/등록 모달 (본사·직영점 공용)
+// - 등록 API 주소: 모달의 data-submit-url
+// - 매장: 버튼의 data-store-id (없으면 직영점 고정값)
 (function () {
     const modalEl = document.getElementById('disposalModal');
     const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
@@ -10,7 +12,7 @@
     const detailInput = document.getElementById('disDetail');
     const DIRECT = '직접 입력';
 
-// 상세 사유 칸 보이기/숨기기
+    // 상세 사유 칸 보이기/숨기기
     function toggleDetail(show) {
         detailWrap.classList.toggle('d-none', !show);
         detailInput.required = show;
@@ -18,6 +20,7 @@
     }
 
     let ingredientId = null;
+    let storeId = null;
     let batches = [];
 
     const day = v => v ? v.substring(0, 10) : '-';
@@ -46,6 +49,7 @@
     // 모달 열기
     async function open(btn) {
         ingredientId = btn.dataset.ingredientId;
+        storeId = btn.dataset.storeId || 2;   // 본사 화면: 행의 직영점 / 직영점 화면: 내 매장 (TODO: 로그인)
         form.reset();
         document.getElementById('disIngredient').textContent = btn.dataset.ingredientName;
         document.getElementById('disReqAt').value = dateTime(new Date(Date.now() + 9 * 3600 * 1000).toISOString());
@@ -54,8 +58,8 @@
         toggleDetail(false);
 
         try {
-            // 입고 건 목록 (storeId는 서버 고정값과 맞춤: TODO 로그인)
-            batches = await getJson('/api/inventory/batches?storeId=2&ingredientId=' + ingredientId);
+            // 입고 건 목록
+            batches = await getJson('/api/inventory/batches?storeId=' + storeId + '&ingredientId=' + ingredientId);
             if (batches.length === 0) {
                 alert('폐기할 수 있는 입고 건이 없습니다.');
                 return;
@@ -92,7 +96,7 @@
         }
     });
 
-// 추가: 사유에서 '직접 입력' 선택 → 상세 사유 칸 표시
+    // 사유에서 '직접 입력' 선택 → 상세 사유 칸 표시
     reasonSelect.addEventListener('change', () => {
         toggleDetail(reasonSelect.value === DIRECT);
     });
@@ -104,20 +108,22 @@
         if (!confirm('선택한 입고 건의 남은 수량 전체를 폐기 요청하시겠습니까?')) return;
 
         try {
-            const res = await fetch('/api/store/inventory/disposal', {
+            const res = await fetch(modalEl.dataset.submitUrl, {   // 화면마다 다른 API
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
+                    storeId: Number(storeId),
                     ingredientId: Number(ingredientId),
                     orderDetailId: Number(batchSelect.value),
                     processingMethod: document.getElementById('disMethod').value,
                     disposalType: typeSelect.value,
                     disposalReason: reasonSelect.value,
-                    disposalDetailReason: reasonSelect.value === DIRECT ? detailInput.value.trim() : null                })
+                    disposalDetailReason: reasonSelect.value === DIRECT ? detailInput.value.trim() : null
+                })
             });
-            if (!res.ok) throw new Error('폐기 요청에 실패했습니다.');
+            if (!res.ok) throw new Error('폐기 등록에 실패했습니다.');
 
-            alert('폐기 요청이 등록되었습니다.');
+            alert('폐기가 등록되었습니다.');
             modal.hide();
             if (typeof loadInventoryList === 'function') loadInventoryList(1);   // 잔여수량 갱신
         } catch (e) {
@@ -125,7 +131,7 @@
         }
     });
 
-    // 목록의 [폐기 요청] 버튼 (목록이 다시 그려져도 동작)
+    // 목록의 [폐기 요청]/[폐기 등록] 버튼 (목록이 다시 그려져도 동작)
     document.addEventListener('click', (e) => {
         const btn = e.target.closest('.btn-disposal');
         if (btn) open(btn);

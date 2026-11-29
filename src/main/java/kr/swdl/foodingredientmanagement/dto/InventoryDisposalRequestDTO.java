@@ -19,4 +19,6 @@ public class InventoryDisposalRequestDTO {
     private String disposalType;          // 폐기유형
     private String disposalReason;        // 폐기사유
     private String disposalDetailReason;  // 상세 사유
+
+    private Long storeId;
 }

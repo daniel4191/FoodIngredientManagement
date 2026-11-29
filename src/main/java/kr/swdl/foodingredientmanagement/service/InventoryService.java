@@ -237,17 +237,28 @@ public class InventoryService {
 
 
 
-    // 직영점 폐기 요청 (입고 건 통폐기)
+    // 직영점 폐기 요청 (내 매장, 요청자 = 직영점 직원 → 상태 '대기')
     public void addStoreDisposal(InventoryDisposalRequestDTO request) {
-        Long storeId = 2L;      // TODO: 로그인 세션
-        Long reqUserId = 5L;    // TODO: 로그인 사용자 (이홍대, STORE)
+        addDisposal(2L, 5L, request);   // TODO: 로그인 세션 (매장 2, 이홍대)
+    }
 
-        // 우리 매장의, 그 식재료의, 남은 수량이 있는 입고 건인지 확인 (다른 매장 재고 폐기 방지)
+    // 본사 폐기 등록 (선택한 직영점, 요청자 = 본사 → 바로 '승인')
+    public void addHqDisposal(InventoryDisposalRequestDTO request) {
+        if (request.getStoreId() == null) {
+            throw new IllegalArgumentException("직영점 정보가 없습니다.");
+        }
+        addDisposal(request.getStoreId(), 2L, request);   // TODO: 로그인 사용자 (김본사, HQ)
+    }
+
+    // 폐기 공통: 입고 건 확인 → 사유 검증 → 팀원 addDisposal 호출
+    private void addDisposal(Long storeId, Long reqUserId, InventoryDisposalRequestDTO request) {
+        // 그 매장의, 그 식재료의, 남은 수량이 있는 입고 건인지 확인
         InventoryBatchVO batch = inventoryRepository.getInventoryBatchList(storeId, request.getIngredientId()).stream()
                 .filter(b -> b.getOrderDetailId().equals(request.getOrderDetailId()))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("폐기할 수 없는 입고 건입니다."));
-// 폐기사유가 '직접 입력'이면 상세 사유 필수, 아니면 상세 사유 저장 안 함
+
+        // 폐기사유가 '직접 입력'이면 상세 사유 필수, 아니면 상세 사유 저장 안 함
         String detail = null;
         if ("직접 입력".equals(request.getDisposalReason())) {
             detail = request.getDisposalDetailReason() == null ? "" : request.getDisposalDetailReason().trim();

@@ -321,4 +321,24 @@ public class InventoryServiceTest {
 
         Assertions.assertThrows(IllegalArgumentException.class, () -> inventoryService.addStoreDisposal(request));
     }
+
+    @Test
+    public void 본사_폐기등록_실패_직영점없음() {
+        InventoryDisposalRequestDTO request = new InventoryDisposalRequestDTO();
+        request.setIngredientId(3L);
+        request.setOrderDetailId(1L);
+        Assertions.assertThrows(IllegalArgumentException.class, () -> inventoryService.addHqDisposal(request));
+    }
+
+    @Test
+    public void 본사_폐기등록_실패_다른매장_입고건() {
+        Long orderDetailId = inventoryService.getInventoryBatchList(2L, 3L).get(0).getOrderDetailId();
+
+        InventoryDisposalRequestDTO request = new InventoryDisposalRequestDTO();
+        request.setStoreId(1L);
+        request.setIngredientId(3L);
+        request.setOrderDetailId(orderDetailId);
+        Assertions.assertThrows(IllegalArgumentException.class, () -> inventoryService.addHqDisposal(request));
+    }
 }
+

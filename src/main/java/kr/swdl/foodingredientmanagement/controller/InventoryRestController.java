@@ -85,4 +85,11 @@ public class InventoryRestController {
     public List<String> getDisposalReasonList(@RequestParam String disposalType) {
         return inventoryService.getDisposalReasonList(disposalType);
     }
+
+    // 본사 폐기 등록
+    @PostMapping("/inventory/disposal")
+    public ResponseEntity<Void> addHqDisposal(@RequestBody InventoryDisposalRequestDTO request) {
+        inventoryService.addHqDisposal(request);
+        return ResponseEntity.ok().build();
+    }
 }

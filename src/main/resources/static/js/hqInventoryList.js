@@ -61,7 +61,12 @@ async function loadInventoryList(page = 1) {
                         data-order-detail-id="${item.orderDetailId}">상세 보기</button>
               </td>
               
-              <td><a class="btn btn-outline-secondary btn-sm" href="#">폐기 등록</a></td>
+              <td>
+                <button type="button" class="btn btn-outline-danger btn-sm btn-disposal"
+                        data-store-id="${item.storeId}"
+                        data-ingredient-id="${item.ingredientId}"
+                        data-ingredient-name="${item.ingredientName}">폐기 등록</button>
+              </td>
             </tr>
         `).join('');
     } catch (e) {
