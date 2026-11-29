@@ -1,7 +1,7 @@
 package kr.swdl.foodingredientmanagement.controller;
 
-import kr.swdl.foodingredientmanagement.dto.HQInventorySearchRequestDTO;
-import kr.swdl.foodingredientmanagement.dto.StoreInventorySearchRequestDTO;
+import kr.swdl.foodingredientmanagement.controller.request.HQInventorySearchRequestDTO;
+import kr.swdl.foodingredientmanagement.controller.request.StoreInventorySearchRequestDTO;
 import kr.swdl.foodingredientmanagement.service.InventoryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;

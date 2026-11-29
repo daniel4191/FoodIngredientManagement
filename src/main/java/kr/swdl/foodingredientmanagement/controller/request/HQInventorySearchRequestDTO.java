@@ -1,4 +1,4 @@
-package kr.swdl.foodingredientmanagement.dto;
+package kr.swdl.foodingredientmanagement.controller.request;
 
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;

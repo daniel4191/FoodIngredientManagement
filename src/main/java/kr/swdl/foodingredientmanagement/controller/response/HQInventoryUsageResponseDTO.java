@@ -1,4 +1,4 @@
-package kr.swdl.foodingredientmanagement.dto;
+package kr.swdl.foodingredientmanagement.controller.response;
 
 import lombok.Builder;
 import lombok.Data;
