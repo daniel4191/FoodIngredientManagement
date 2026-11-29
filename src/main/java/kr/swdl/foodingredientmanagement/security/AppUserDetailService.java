@@ -18,36 +18,27 @@ public class AppUserDetailService implements UserDetailsService {
     private final UserRepository userRepository;
 
     @Override
-    public UserDetails loadUserByUsername(String userId)
+    public UserDetails loadUserByUsername(String email)
             throws UsernameNotFoundException {
+        Users users = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new UsernameNotFoundException("회원을 찾을 수 없습니다.")
+                );
 
-        try {
-            Long id = Long.valueOf(userId);
+        // 사용자 정보 로그
+        log.info("========== 로그인 사용자 정보 ==========");
+        log.info("회원 ID : {}", users.getUserId());
+        log.info("회원 이름 : {}", users.getUserName());
+        log.info("회원 이메일 : {}", users.getEmail());
+        log.info("회원 역할(DB) : {}", users.getRole());
+        log.info("담당 매장 ID : {}", users.getStoreId());
 
-            Users users = userRepository.findById(id)
-                    .orElseThrow(() ->
-                            new UsernameNotFoundException("회원을 찾을 수 없습니다.")
-                    );
+        // Spring Security 사용자 객체 생성
+        AppUserDetails userDetails = new AppUserDetails(users);
 
-            // 사용자 정보 로그
-            log.info("========== 로그인 사용자 정보 ==========");
-            log.info("회원 ID : {}", users.getUserId());
-            log.info("회원 이름 : {}", users.getUserName());
-            log.info("회원 역할(DB) : {}", users.getRole());
-            log.info("담당 매장 ID : {}", users.getStoreId());
+        // 실제 등록된 권한 확인
+        log.info("Spring Security 권한 : {}", userDetails.getAuthorities());
 
-            // Spring Security 사용자 객체 생성
-            AppUserDetails userDetails = new AppUserDetails(users);
-
-            // 실제 등록된 권한 확인
-            log.info("Spring Security 권한 : {}", userDetails.getAuthorities());
-
-            log.info("====================================");
-
-            return userDetails;
-
-        } catch (NumberFormatException e) {
-            throw new UsernameNotFoundException("올바르지 않은 회원 ID입니다.");
-        }
+        return userDetails;
     }
 }

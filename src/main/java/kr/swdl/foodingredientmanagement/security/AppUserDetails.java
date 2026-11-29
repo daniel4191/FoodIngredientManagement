@@ -27,7 +27,7 @@ public class AppUserDetails implements UserDetails {
     // 로그인 할 때 사용
     @Override
     public String getUsername() {
-        return String.valueOf(users.getUserId());
+        return users.getEmail();
     }
 
     // 회원 ID
