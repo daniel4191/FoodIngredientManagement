@@ -22,7 +22,7 @@ public class IngredientController {
     private final IngredientService ingredientService;
 
     // 식재료 목록 화면
-    @GetMapping("/ingredientList")
+    @GetMapping("/hq/ingredients")
     public String ingredientList(Model model,
                                  @ModelAttribute("filter") IngredientSearchRequestDTO filter,
                                  @RequestParam(defaultValue = "1") int page) {
