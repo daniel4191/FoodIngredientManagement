@@ -1,5 +1,7 @@
 package kr.swdl.foodingredientmanagement.service;
 
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import kr.swdl.foodingredientmanagement.controller.request.HQInventorySearchRequestDTO;
 import kr.swdl.foodingredientmanagement.controller.request.StoreInventorySearchRequestDTO;
 import kr.swdl.foodingredientmanagement.controller.response.*;
@@ -68,8 +70,12 @@ public class InventoryService {
     }
 
 
-    // 본사 재고 목록 검색 (화면)
-    public List<HQInventoryListResponseDTO> getHqInventoryList(HQInventorySearchRequestDTO request) {
+
+    private static final int PAGE_SIZE = 10;   // 한 페이지당 10개
+
+    // 본사 재고 목록 (화면용, 페이징)
+    public PageInfo<HQInventoryListResponseDTO> getHqInventoryList(HQInventorySearchRequestDTO request, int page) {
+        PageHelper.startPage(page, PAGE_SIZE);
         List<InventoryListVO> list = getInventoryList(
                 request.getIngredientName(),
                 request.getStoreName(),
@@ -78,10 +84,13 @@ public class InventoryService {
                 request.getManageStartDate(),
                 request.getManageEndDate());
 
-        return list.stream()
-                .map(this::toHqInventoryListResponse)
-                .toList();
+        return new PageInfo<>(list).convert(this::toHqInventoryListResponse);
     }
+
+
+
+
+
 
     private HQInventoryListResponseDTO toHqInventoryListResponse(InventoryListVO dto) {
         return HQInventoryListResponseDTO.builder()

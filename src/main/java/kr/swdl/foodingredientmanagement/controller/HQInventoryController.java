@@ -7,6 +7,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * Please explain the class!!
@@ -20,11 +21,12 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 public class HQInventoryController {
     private final InventoryService inventoryService;
 
-    // 본사 재고 목록 화면
+    // 본사 재고 목록 화면 / 페이징
     @GetMapping("/hqInventoryList")
     public String hqInventoryList(Model model,
-                                  @ModelAttribute("filter") HQInventorySearchRequestDTO filter) {
-        model.addAttribute("list", inventoryService.getHqInventoryList(filter));
+                                  @ModelAttribute("filter") HQInventorySearchRequestDTO filter,
+                                  @RequestParam(defaultValue = "1") int page) {
+        model.addAttribute("list", inventoryService.getHqInventoryList(filter, page));
         return "inventory/hqInventoryList";
     }
 }

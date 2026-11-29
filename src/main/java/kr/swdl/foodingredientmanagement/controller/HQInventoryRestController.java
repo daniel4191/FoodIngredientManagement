@@ -1,5 +1,6 @@
 package kr.swdl.foodingredientmanagement.controller;
 
+import com.github.pagehelper.PageInfo;
 import kr.swdl.foodingredientmanagement.controller.request.HQInventorySearchRequestDTO;
 import kr.swdl.foodingredientmanagement.controller.response.HQInventoryDetailResponseDTO;
 import kr.swdl.foodingredientmanagement.controller.response.HQInventoryListResponseDTO;
@@ -25,8 +26,9 @@ public class HQInventoryRestController {
     private final InventoryService inventoryService;
 
     @GetMapping("/list")
-    public List<HQInventoryListResponseDTO> getHqInventoryList(@ModelAttribute HQInventorySearchRequestDTO request) {
-        return inventoryService.getHqInventoryList(request);
+    public PageInfo<HQInventoryListResponseDTO> getHqInventoryList(@ModelAttribute HQInventorySearchRequestDTO request,
+                                                                   @RequestParam(defaultValue = "1") int page) {
+        return inventoryService.getHqInventoryList(request, page);
     }
 
     // 본사 재고 상세

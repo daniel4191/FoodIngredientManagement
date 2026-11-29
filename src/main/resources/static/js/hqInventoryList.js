@@ -1,5 +1,12 @@
+let currentParams = new URLSearchParams();
+
 document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('searchBtn').addEventListener('click', searchInventory);
+
+    // 페이지 버튼 (이전 / 숫자 / 다음)
+    document.querySelectorAll('#prevPageBtn, #nextPageBtn, .page-number-btn').forEach(btn => {
+        btn.addEventListener('click', () => loadInventoryList(Number(btn.dataset.page)));
+    });
 
     // 기간선택 전에는 날짜 입력 막기
     const dateType = document.getElementById('dateType');
@@ -10,18 +17,26 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     dateType.addEventListener('change', toggleDateInputs);
     toggleDateInputs();
+
 });
 
 
 
 // 재고 목록 조회
-async function loadInventoryList(params = new URLSearchParams()) {
+async function loadInventoryList(page = 1) {
     const tbody = document.getElementById('inventoryTableBody');
+    const params = new URLSearchParams(currentParams);
+    params.set('page', page);
+
     try {
         const response = await fetch('/api/inventory/list?' + params.toString());
         if (!response.ok) throw new Error('재고 목록 조회 실패: ' + response.status);
 
-        const list = await response.json();
+        const data = await response.json();   // PageInfo
+        const list = data.list;
+
+        updatePagination(data.pageNum, data.pages);
+        updateListFooter(data);
 
         if (list.length === 0) {
             tbody.innerHTML = '<tr><td colspan="10" class="text-center text-secondary py-4">조회된 재고가 없습니다.</td></tr>';
@@ -30,7 +45,7 @@ async function loadInventoryList(params = new URLSearchParams()) {
 
         tbody.innerHTML = list.map((item, index) => `
             <tr>
-              <td>${index + 1}</td>
+             <td>${data.startRow + index}</td>
               <td>${item.storeName}</td>
               <td>${item.ingredientName}</td>
               <td>${item.storageType}</td>
@@ -85,5 +100,40 @@ function searchInventory() {
         if (endDate) params.append(prefix + 'EndDate', endDate);
     }
 
-    loadInventoryList(params);
+    currentParams = params;
+    loadInventoryList(1);
+}
+
+// 페이지 버튼 숫자/활성화 갱신
+function updatePagination(currentPage, totalPages) {
+    const pageButtons = document.querySelectorAll('.page-number-btn');
+    const prevBtn = document.getElementById('prevPageBtn');
+    const nextBtn = document.getElementById('nextPageBtn');
+    const blockSize = pageButtons.length;   // 5
+
+    const startPage = Math.floor((Math.max(1, currentPage) - 1) / blockSize) * blockSize + 1;
+    const endPage = Math.min(startPage + blockSize - 1, totalPages);
+
+    pageButtons.forEach((btn, i) => {
+        const page = startPage + i;
+        const out = page > totalPages;
+        btn.textContent = page;
+        btn.dataset.page = page;
+        btn.parentElement.hidden = out;
+        btn.parentElement.classList.toggle('active', page === currentPage && !out);
+    });
+
+    prevBtn.dataset.page = Math.max(1, startPage - blockSize);
+    prevBtn.disabled = startPage === 1 || totalPages === 0;
+    prevBtn.parentElement.classList.toggle('disabled', prevBtn.disabled);
+
+    nextBtn.dataset.page = endPage + 1;
+    nextBtn.disabled = endPage >= totalPages;
+    nextBtn.parentElement.classList.toggle('disabled', nextBtn.disabled);
+}
+
+// "1–10 / 총 132건"
+function updateListFooter(data) {
+    document.getElementById('inventoryListFooter').textContent =
+        data.total === 0 ? '총 0건' : `${data.startRow}–${data.endRow} / 총 ${data.total}건`;
 }

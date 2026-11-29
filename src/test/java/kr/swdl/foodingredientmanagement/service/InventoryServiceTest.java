@@ -1,5 +1,6 @@
 package kr.swdl.foodingredientmanagement.service;
 
+import com.github.pagehelper.PageInfo;
 import kr.swdl.foodingredientmanagement.controller.request.HQInventorySearchRequestDTO;
 import kr.swdl.foodingredientmanagement.controller.response.HQInventoryListResponseDTO;
 import kr.swdl.foodingredientmanagement.controller.response.StoreInventoryDetailResponseDTO;
@@ -226,7 +227,8 @@ public class InventoryServiceTest {
         HQInventorySearchRequestDTO request = new HQInventorySearchRequestDTO();
         request.setStoreName("강남");
 
-        List<HQInventoryListResponseDTO> list = inventoryService.getHqInventoryList(request);
+        PageInfo<HQInventoryListResponseDTO> page = inventoryService.getHqInventoryList(request, 1);
+        List<HQInventoryListResponseDTO> list = page.getList();
 
         Assertions.assertFalse(list.isEmpty());
         for (HQInventoryListResponseDTO info : list) {
@@ -236,11 +238,22 @@ public class InventoryServiceTest {
     }
 
     @Test
+    public void 본사_재고_목록_페이징_조회_성공() {
+        PageInfo<HQInventoryListResponseDTO> page =
+                inventoryService.getHqInventoryList(new HQInventorySearchRequestDTO(), 1);
+
+        Assertions.assertEquals(10, page.getList().size());
+        Assertions.assertTrue(page.getTotal() > 10);
+        log.info("전체 {}건 / {}페이지", page.getTotal(), page.getPages());
+    }
+
+    @Test
     public void 본사_재고_목록_검색_응답DTO_변환_실패() {
         HQInventorySearchRequestDTO request = new HQInventorySearchRequestDTO();
         request.setStoreName("없는직영점");
 
-        List<HQInventoryListResponseDTO> list = inventoryService.getHqInventoryList(request);
+        PageInfo<HQInventoryListResponseDTO> page = inventoryService.getHqInventoryList(request, 1);
+        List<HQInventoryListResponseDTO> list = page.getList();
 
         Assertions.assertTrue(list.isEmpty());
     }
