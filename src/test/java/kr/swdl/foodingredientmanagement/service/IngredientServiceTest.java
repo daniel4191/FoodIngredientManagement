@@ -1,8 +1,10 @@
 package kr.swdl.foodingredientmanagement.service;
 
+import com.github.pagehelper.PageInfo;
 import kr.swdl.foodingredientmanagement.dto.IngredientDetailDTO;
 import kr.swdl.foodingredientmanagement.dto.IngredientInsertDTO;
 import kr.swdl.foodingredientmanagement.dto.IngredientListResponseDTO;
+import kr.swdl.foodingredientmanagement.dto.IngredientSearchRequestDTO;
 import kr.swdl.foodingredientmanagement.repository.IngredientRepository;
 import kr.swdl.foodingredientmanagement.repository.vo.IngredientListVO;
 import lombok.extern.slf4j.Slf4j;
@@ -289,6 +291,26 @@ public class IngredientServiceTest {
             Assertions.assertTrue(info.getIngredientName().contains("양"));
         }
     }
+
+    @Test
+    public void 식재료_목록_페이징_조회_성공() {
+        PageInfo<IngredientListResponseDTO> page =
+                ingredientService.getIngredientList(new IngredientSearchRequestDTO(), 1);
+
+        Assertions.assertEquals(10, page.getList().size());
+        Assertions.assertEquals(3, page.getPages());
+    }
+
+    @Test
+    public void 식재료_목록_검색_페이징_조회_성공() {
+        IngredientSearchRequestDTO request = new IngredientSearchRequestDTO();
+        request.setStorageType("냉장");
+
+        PageInfo<IngredientListResponseDTO> page = ingredientService.getIngredientList(request, 2);
+        Assertions.assertEquals(7, page.getList().size());
+        Assertions.assertEquals(2, page.getPageNum());
+    }
+
 
 
 

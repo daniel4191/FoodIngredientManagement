@@ -7,6 +7,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * Please explain the class!!
@@ -23,9 +24,9 @@ public class IngredientController {
     // 식재료 목록 화면
     @GetMapping("/ingredientList")
     public String ingredientList(Model model,
-                                 @ModelAttribute("filter") IngredientSearchRequestDTO filter) {
-        model.addAttribute("list", ingredientService.getIngredientList(
-                filter.getStorageType(), filter.getSubCategoryName(), filter.getIngredientName()));
+                                 @ModelAttribute("filter") IngredientSearchRequestDTO filter,
+                                 @RequestParam(defaultValue = "1") int page) {
+        model.addAttribute("list", ingredientService.getIngredientList(filter, page));
         model.addAttribute("subCategoryList", ingredientService.getSubCategoryList());
         model.addAttribute("storageTypeList", ingredientService.getStorageTypeList());
         return "ingredient/ingredientList";

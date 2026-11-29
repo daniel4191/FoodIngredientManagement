@@ -1,11 +1,15 @@
 package kr.swdl.foodingredientmanagement.service;
 
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import kr.swdl.foodingredientmanagement.dto.IngredientDetailDTO;
 import kr.swdl.foodingredientmanagement.dto.IngredientInsertDTO;
 import kr.swdl.foodingredientmanagement.dto.IngredientListResponseDTO;
+import kr.swdl.foodingredientmanagement.dto.IngredientSearchRequestDTO;
 import kr.swdl.foodingredientmanagement.repository.IngredientRepository;
 import kr.swdl.foodingredientmanagement.exception.CreateFailedException;
 import kr.swdl.foodingredientmanagement.exception.ErrorDomain;
+import kr.swdl.foodingredientmanagement.repository.vo.IngredientListVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -19,23 +23,37 @@ import java.util.List;
 @Transactional
 public class IngredientService {
     private final IngredientRepository ingredientRepository;
+    private static final int PAGE_SIZE = 10;
 
-    //  식재료 목록 조회 (본사)
+    @Transactional(readOnly = true)
+    public PageInfo<IngredientListResponseDTO> getIngredientList(IngredientSearchRequestDTO request, int page) {
+        PageHelper.startPage(page, PAGE_SIZE);
+        List<IngredientListVO> list = ingredientRepository.getIngredientList(
+                request.getStorageType(), request.getSubCategoryName(), request.getIngredientName());
+
+        return new PageInfo<>(list).convert(this::toIngredientListResponse);
+    }
+
+    // 식재료 목록 조회 (조건 검색, 전체)
     @Transactional(readOnly = true)
     public List<IngredientListResponseDTO> getIngredientList(String storageType,
                                                              String subCategoryName,
                                                              String ingredientName) {
         return ingredientRepository.getIngredientList(storageType, subCategoryName, ingredientName).stream()
-                .map(vo -> IngredientListResponseDTO.builder()
-                        .ingredientId(vo.getIngredientId())
-                        .ingredientName(vo.getIngredientName())
-                        .subCategoryName(vo.getSubCategoryName())
-                        .capacity(vo.getCapacity())
-                        .capacityUnit(vo.getCapacityUnit())
-                        .storageType(vo.getStorageType())
-                        .supplyPrice(vo.getSupplyPrice())
-                        .build())
-                .toList(); }
+                .map(this::toIngredientListResponse)
+                .toList();
+    }
+    private IngredientListResponseDTO toIngredientListResponse(IngredientListVO vo) {
+        return IngredientListResponseDTO.builder()
+                .ingredientId(vo.getIngredientId())
+                .ingredientName(vo.getIngredientName())
+                .subCategoryName(vo.getSubCategoryName())
+                .capacity(vo.getCapacity())
+                .capacityUnit(vo.getCapacityUnit())
+                .storageType(vo.getStorageType())
+                .supplyPrice(vo.getSupplyPrice())
+                .build();
+    }
 
     //         식재료    상세 조회 (본사)
     @Transactional(readOnly = true)

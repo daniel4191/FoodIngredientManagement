@@ -1,15 +1,27 @@
+let currentParams = new URLSearchParams();
 document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('searchBtn').addEventListener('click', searchIngredient);
-});
 
+    // 페이지 버튼 (이전 / 숫자 / 다음)
+    document.querySelectorAll('#prevPageBtn, #nextPageBtn, .page-number-btn').forEach(btn => {
+        btn.addEventListener('click', () => loadIngredientList(Number(btn.dataset.page)));
+    });
+});
 // 식재료 목록 조회
-async function loadIngredientList(params) {
+async function loadIngredientList(page = 1) {
     const tbody = document.getElementById('ingredientTableBody');
+    const params = new URLSearchParams(currentParams);
+    params.set('page', page);
+
     try {
         const response = await fetch('/api/ingredient/list?' + params.toString());
         if (!response.ok) throw new Error('식재료 목록 조회 실패: ' + response.status);
 
-        const list = await response.json();
+        const data = await response.json();   // PageInfo
+        const list = data.list;
+
+        updatePagination(data.pageNum, data.pages);
+        updateListFooter(data);
 
         if (list.length === 0) {
             tbody.innerHTML = '<tr><td colspan="7" class="text-center text-secondary py-4">조회된 식재료가 없습니다.</td></tr>';
@@ -52,5 +64,40 @@ function searchIngredient() {
     const ingredientName = document.getElementById('ingredientName').value.trim();
     if (ingredientName) params.append('ingredientName', ingredientName);
 
-    loadIngredientList(params);
+    currentParams = params;
+    loadIngredientList(1);
+}
+
+
+function updatePagination(currentPage, totalPages) {
+    const pageButtons = document.querySelectorAll('.page-number-btn');
+    const prevBtn = document.getElementById('prevPageBtn');
+    const nextBtn = document.getElementById('nextPageBtn');
+    const blockSize = pageButtons.length;   // 5
+
+    const startPage = Math.floor((Math.max(1, currentPage) - 1) / blockSize) * blockSize + 1;
+    const endPage = Math.min(startPage + blockSize - 1, totalPages);
+
+    pageButtons.forEach((btn, i) => {
+        const page = startPage + i;
+        const out = page > totalPages;
+        btn.textContent = page;
+        btn.dataset.page = page;
+        btn.parentElement.hidden = out;
+        btn.parentElement.classList.toggle('active', page === currentPage && !out);
+    });
+
+    prevBtn.dataset.page = Math.max(1, startPage - blockSize);
+    prevBtn.disabled = startPage === 1 || totalPages === 0;
+    prevBtn.parentElement.classList.toggle('disabled', prevBtn.disabled);
+
+    nextBtn.dataset.page = endPage + 1;
+    nextBtn.disabled = endPage >= totalPages;
+    nextBtn.parentElement.classList.toggle('disabled', nextBtn.disabled);
+}
+
+// "1–10 / 총 30건"
+function updateListFooter(data) {
+    document.getElementById('ingredientListFooter').textContent =
+        data.total === 0 ? '총 0건' : `${data.startRow}–${data.endRow} / 총 ${data.total}건`;
 }

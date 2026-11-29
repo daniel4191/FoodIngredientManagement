@@ -71,7 +71,7 @@
                             </tr>
                             </thead>
                             <tbody id="ingredientTableBody">
-                            <tr th:each="item : ${list}">
+                            <tr th:each="item : ${list.list}">
                                 <td>
                                     <input type="checkbox" class="form-check-input ingredient-check"
                                            th:value="${item.ingredientId}" aria-label="선택">
@@ -86,19 +86,48 @@
                                             th:data-ingredient-id="${item.ingredientId}">상세</button>
                                 </td>
                             </tr>
-                            <tr th:if="${#lists.isEmpty(list)}">
+                            <tr th:if="${#lists.isEmpty(list.list)}">
                                 <td colspan="7" class="text-center text-secondary py-4">등록된 식재료가 없습니다.</td>
                             </tr>
                             </tbody>
                         </table>
                     </div>
 
-                    <div class="mt-2">
-                        <small class="text-muted" id="ingredientPageInfo">총 0개 품목 / 0/0 페이지</small>
+
+
+                    <!-- 페이지네이션 -->
+                    <div class="mt-3"
+                         th:with="blockSize=5,
+              startPage=${((list.pageNum - 1) / blockSize) * blockSize + 1},
+              endPage=${startPage + blockSize - 1 > list.pages ? list.pages : startPage + blockSize - 1}">
+                        <nav aria-label="식재료 목록 페이지">
+                            <ul class="pagination pagination-sm mb-0 justify-content-center">
+                                <li class="page-item" th:classappend="${startPage <= 1 ? 'disabled' : ''}">
+                                    <button id="prevPageBtn" type="button" class="page-link"
+                                            th:data-page="${startPage - blockSize}"
+                                            th:disabled="${startPage <= 1}">이전</button>
+                                </li>
+                                <li class="page-item"
+                                    th:each="index : ${#numbers.sequence(1, 5)}"
+                                    th:with="pageNumber=${startPage + index - 1}"
+                                    th:hidden="${pageNumber > list.pages}"
+                                    th:classappend="${pageNumber == list.pageNum ? 'active' : ''}">
+                                    <button type="button" class="page-link page-number-btn"
+                                            th:data-page="${pageNumber}"
+                                            th:text="${pageNumber}">1</button>
+                                </li>
+                                <li class="page-item" th:classappend="${endPage >= list.pages ? 'disabled' : ''}">
+                                    <button id="nextPageBtn" type="button" class="page-link"
+                                            th:data-page="${endPage + 1}"
+                                            th:disabled="${endPage >= list.pages}">다음</button>
+                                </li>
+                            </ul>
+                        </nav>
                     </div>
-                    <nav class="d-flex justify-content-center mt-3" aria-label="식재료 목록 페이지">
-                        <ul class="pagination flex-wrap justify-content-center mb-0" id="ingredientPagination"></ul>
-                    </nav>
+                    <p id="ingredientListFooter" class="text-center small text-secondary mt-2 mb-0"
+                       th:text="${list.total == 0 ? '총 0건' : list.startRow + '–' + list.endRow + ' / 총 ' + list.total + '건'}">총 0건</p>
+
+
                     <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
                         <button type="button" class="btn btn-outline-danger" id="deleteSelectedIngredients">
                             선택항목 삭제
