@@ -399,6 +399,26 @@ public class IngredientServiceTest {
     }
 
 
+    @Test
+    @Transactional
+    public void 식재료_화면_수정_성공() {
+        IngredientAddRequestDTO request = 등록요청("수정된양파", "비가공식품", "채소류");
+        request.setSupplyPrice(9999);
+
+        ingredientService.updateIngredient(3L, request);
+
+        IngredientDetailResponseDTO detail = ingredientService.getIngredientDetail(3L);
+        Assertions.assertEquals("수정된양파", detail.getIngredientName());
+        Assertions.assertEquals(9999, detail.getSupplyPrice());
+    }
+
+    @Test
+    @Transactional
+    public void 식재료_화면_수정_실패_없는식재료() {
+        Assertions.assertThrows(IllegalArgumentException.class,
+                () -> ingredientService.updateIngredient(99999L, 등록요청("없음", "비가공식품", "채소류")));
+    }
+
 
 
 }

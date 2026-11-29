@@ -51,4 +51,12 @@ public class IngredientRestController {
         Long ingredientId = ingredientService.addIngredient(request);
         return ResponseEntity.ok(ingredientId);
     }
+
+    // 식재료 수정
+    @PutMapping("/ingredient/{ingredientId}")
+    public ResponseEntity<Void> updateIngredient(@PathVariable Long ingredientId,
+                                                 @RequestBody IngredientAddRequestDTO request) {
+        ingredientService.updateIngredient(ingredientId, request);
+        return ResponseEntity.ok().build();
+    }
 }

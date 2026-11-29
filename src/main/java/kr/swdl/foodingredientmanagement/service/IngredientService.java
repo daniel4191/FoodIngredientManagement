@@ -152,30 +152,32 @@ public class IngredientService {
         return ingredientCategoryRepository.getSubCategoryNameByMajorCategoryName(majorCategoryName);
     }
 
-    // 식재료 등록 (화면용)
-    public Long addIngredient(IngredientAddRequestDTO request) {
 
-        String major = request.getMajorCategoryName();
-        String sub = request.getSubCategoryName() == null ? null : request.getSubCategoryName().trim();
+    // 대분류/소분류 검증 + 새 소분류면 분류 기준표에 추가 (등록·수정 공통)
+    private String prepareSubCategory(String major, String subCategoryName) {
+        String sub = subCategoryName == null ? null : subCategoryName.trim();
 
         if (sub == null || sub.isEmpty()) {
             throw new IllegalArgumentException("소분류는 필수");
         }
-
         if (major == null || major.isBlank()) {
             throw new IllegalArgumentException("대분류는 필수");
         }
-
         if (!ingredientCategoryRepository.getSubCategoryNameByMajorCategoryName(major).contains(sub)) {
             ingredientCategoryRepository.save(IngredientCategories.builder()
                     .majorCategoryName(major)
                     .subCategoryName(sub)
                     .build());
         }
+        return sub;
+    }
 
-        IngredientInsertDTO insert = IngredientInsertDTO.builder()
+    // 화면 요청 → DB 저장용 DTO (등록·수정 공통)
+    private IngredientInsertDTO toInsertDTO(Long ingredientId, IngredientAddRequestDTO request, String sub) {
+        return IngredientInsertDTO.builder()
+                .ingredientId(ingredientId)          // 등록이면 null
                 .ingredientName(request.getIngredientName())
-                .majorCategoryName(major)
+                .majorCategoryName(request.getMajorCategoryName())
                 .subCategoryName(sub)
                 .orderUnit(request.getOrderUnit())
                 .capacity(request.getCapacity())
@@ -188,7 +190,18 @@ public class IngredientService {
                 .supplyPrice(request.getSupplyPrice())
                 .supplyQuantity(request.getSupplyQuantity())
                 .build();
-        return addIngredientDetail(insert);
+    }
+
+    // 식재료 등록 (화면용)
+    public Long addIngredient(IngredientAddRequestDTO request) {
+        String sub = prepareSubCategory(request.getMajorCategoryName(), request.getSubCategoryName());
+        return addIngredientDetail(toInsertDTO(null, request, sub));
+    }
+
+    // 식재료 수정 (화면용)
+    public void updateIngredient(Long ingredientId, IngredientAddRequestDTO request) {
+        String sub = prepareSubCategory(request.getMajorCategoryName(), request.getSubCategoryName());
+        updateIngredient(toInsertDTO(ingredientId, request, sub));   // 기존 수정 로직 재사용 (존재 확인, 실패 예외)
     }
 
 }
