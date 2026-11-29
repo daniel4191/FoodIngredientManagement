@@ -1,6 +1,5 @@
 package kr.swdl.foodingredientmanagement.repository;
 
-import kr.swdl.foodingredientmanagement.dto.OrderRequestDTO;
 import kr.swdl.foodingredientmanagement.dto.OrderStatusCountDTO;
 import kr.swdl.foodingredientmanagement.repository.vo.*;
 import lombok.extern.slf4j.Slf4j;
@@ -9,8 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.sql.Timestamp;
-import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -28,18 +27,18 @@ public class OrderRepositoryTest {
 
     @Test
     void 발주_등록(){
-        OrderRequestDTO orderRequestDTO = OrderRequestDTO.builder()
-                .orderAt(Timestamp.valueOf(LocalDateTime.now()))
-                .storeName("강남점")
-                .firstIngredientName("양파")
-                .ingredientCount(10L)
-                .totalPrice(0)
-                .storeAt(Timestamp.valueOf(LocalDateTime.now()))
+        OrderVO orderVO = OrderVO.builder()
+                .userId(1L)
                 .storeId(1L)
                 .build();
-        int result = orderRepository.insertOrder(orderRequestDTO);
-        log.info("발주 등록 결과 : {} 건",result);
+
+        int result = orderRepository.addOrder(orderVO);
+
+        log.info("등록 결과: {}", result);
+        log.info("생성된 발주 번호: {}", orderVO.getOrderId());
+
         assertEquals(1, result);
+        assertNotNull(orderVO.getOrderId());
     }
 
     @Test
@@ -289,9 +288,36 @@ public class OrderRepositoryTest {
 //    }
 
     @Test
-    void 직영점_식자재_목록_조회() {
+    void 발주번호별_품목내역_조회() {
 
+        Long orderId = 9L;
+        Long storeId = 2L;
 
+        log.info("===== 발주 품목 내역 조회 테스트 =====");
+        log.info("테스트 발주번호: {}", orderId);
+        log.info("테스트 매장 ID: {}", storeId);
+
+        List<Map<String, Object>> result =
+                orderDetailsRepository.getOrderDetailItems(orderId, storeId);
+
+        assertNotNull(result, "조회 결과는 null이면 안 됩니다.");
+
+        log.info("조회된 품목 개수: {}", result.size());
+
+        for (Map<String, Object> item : result) {
+            log.info("조회 품목: {}", item);
+
+            assertNotNull(item.get("ingredientName"));
+            assertNotNull(item.get("orderQuantity"));
+            assertNotNull(item.get("orderUnit"));
+            assertNotNull(item.get("supplyPrice"));
+            assertNotNull(item.get("orderPrice"));
+            assertNotNull(item.get("userName"));
+        }
+
+        assertTrue(result.size() > 0, "발주 품목이 최소 1개 이상 조회되어야 합니다.");
+
+        log.info("===== 발주 품목 내역 조회 테스트 종료 =====");
     }
     @Test
     void 발주_상세_승인(){
@@ -310,12 +336,24 @@ public class OrderRepositoryTest {
     }
 
     @Test
-    void 직영점_입고_제조_변경(){
-        int result = orderDetailsRepository.updateOrderDetailsDates(
-                34L,"2026-11-17","2026-11-19"
-        );
-        log.info("입고, 제조일 변경 결과 : {}", result);
-        assertEquals(1,result);
+    void 직영점_입고_제조_변경() {
+
+        OrderDetailDateUpdateVO vo = OrderDetailDateUpdateVO.builder()
+                .orderDetailId(1L)
+                .manufactureAt(Timestamp.valueOf("2026-11-28 10:00:00"))
+                .storeAt(Timestamp.valueOf("2026-11-29 10:00:00"))
+                .storeId(1L)
+                .build();
+
+        int result = orderDetailsRepository.updateOrderDetailsDates(vo);
+
+        log.info("수정 결과: {}", result);
+        log.info("발주 상세 번호: {}", vo.getOrderDetailId());
+        log.info("제조일자: {}", vo.getManufactureAt());
+        log.info("입고일자: {}", vo.getStoreAt());
+        log.info("매장 ID: {}", vo.getStoreId());
+
+        assertEquals(1, result);
     }
 
     @Test
@@ -393,4 +431,27 @@ public class OrderRepositoryTest {
         assertNotNull(result);
         assertEquals(orderId, result.getOrderId());
     }
+
+    @Test
+    void 직영점별_발주_진행정보_조회() {
+
+        Long storeId = 2L;
+
+        List<OrderProgressVO> result =
+                orderRepository.getOrderProgress(storeId);
+
+        log.info("===== 직영점 발주 진행정보 테스트 =====");
+        log.info("조회 직영점 ID: {}", storeId);
+
+        assertNotNull(result);
+
+        for (OrderProgressVO order : result) {
+            log.info("발주번호: {}", order.getOrderId());
+            log.info("발주상태: {}", order.getOrderStatus());
+        }
+
+        assertFalse(result.isEmpty());
+    }
+
+
 }
