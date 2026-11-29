@@ -157,20 +157,21 @@ public class InventoryService {
     }
 
     // 직영점 재고 목록 (화면용)
-    public List<StoreInventoryListResponseDTO> getStoreInventoryList(StoreInventorySearchRequestDTO request) {
+    public PageInfo<StoreInventoryListResponseDTO> getStoreInventoryList(StoreInventorySearchRequestDTO request, int page) {
         Long storeId = 2L;   // TODO: 로그인 세션 생기면 교체
-        return getStoreInventoryList(storeId, request.getSubCategoryName(), request.getIngredientName()).stream()
-                .map(vo -> StoreInventoryListResponseDTO.builder()
-                        .subCategoryName(vo.getSubCategoryName())
-                        .ingredientName(vo.getIngredientName())
-                        .storageType(vo.getStorageType())
-                        .currentQuantity(vo.getCurrentQuantity())
-                        .orderUnit(vo.getOrderUnit())
-                        .userName(vo.getUserName())
-                        .storeId(vo.getStoreId())
-                        .ingredientId(vo.getIngredientId())
-                        .build())
-                .toList();
+        PageHelper.startPage(page, PAGE_SIZE);
+        List<InventoryListVO> list = getStoreInventoryList(storeId, request.getSubCategoryName(), request.getIngredientName());
+
+        return new PageInfo<>(list).convert(vo -> StoreInventoryListResponseDTO.builder()
+                .subCategoryName(vo.getSubCategoryName())
+                .ingredientName(vo.getIngredientName())
+                .storageType(vo.getStorageType())
+                .currentQuantity(vo.getCurrentQuantity())
+                .orderUnit(vo.getOrderUnit())
+                .userName(vo.getUserName())
+                .storeId(vo.getStoreId())
+                .ingredientId(vo.getIngredientId())
+                .build());
     }
 
     // 분류 드롭다운 목록

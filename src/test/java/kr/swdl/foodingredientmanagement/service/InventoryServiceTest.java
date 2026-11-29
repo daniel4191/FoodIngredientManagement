@@ -2,8 +2,10 @@ package kr.swdl.foodingredientmanagement.service;
 
 import com.github.pagehelper.PageInfo;
 import kr.swdl.foodingredientmanagement.controller.request.HQInventorySearchRequestDTO;
+import kr.swdl.foodingredientmanagement.controller.request.StoreInventorySearchRequestDTO;
 import kr.swdl.foodingredientmanagement.controller.response.HQInventoryListResponseDTO;
 import kr.swdl.foodingredientmanagement.controller.response.StoreInventoryDetailResponseDTO;
+import kr.swdl.foodingredientmanagement.controller.response.StoreInventoryListResponseDTO;
 import kr.swdl.foodingredientmanagement.repository.vo.InventoryListVO;
 import kr.swdl.foodingredientmanagement.repository.vo.InventoryOrderVO;
 import kr.swdl.foodingredientmanagement.repository.vo.InventoryUsageListVO;
@@ -266,6 +268,16 @@ public class InventoryServiceTest {
         Assertions.assertTrue(list.contains("육가공류"));
         Assertions.assertEquals(list.size(), list.stream().distinct().count());   // 중복 없음
         log.info("{}", list);
+    }
+
+    @Test
+    public void 직영점_재고_목록_페이징_조회_성공() {
+        PageInfo<StoreInventoryListResponseDTO> page =
+                inventoryService.getStoreInventoryList(new StoreInventorySearchRequestDTO(), 1);
+
+        Assertions.assertEquals(10, page.getList().size());
+        Assertions.assertTrue(page.getPages() >= 2);
+        log.info("전체 {}건 / {}페이지", page.getTotal(), page.getPages());
     }
 
     @Test
