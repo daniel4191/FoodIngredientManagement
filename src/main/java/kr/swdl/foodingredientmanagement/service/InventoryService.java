@@ -247,6 +247,14 @@ public class InventoryService {
                 .filter(b -> b.getOrderDetailId().equals(request.getOrderDetailId()))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("폐기할 수 없는 입고 건입니다."));
+// 폐기사유가 '직접 입력'이면 상세 사유 필수, 아니면 상세 사유 저장 안 함
+        String detail = null;
+        if ("직접 입력".equals(request.getDisposalReason())) {
+            detail = request.getDisposalDetailReason() == null ? "" : request.getDisposalDetailReason().trim();
+            if (detail.isEmpty()) {
+                throw new IllegalArgumentException("직접 입력한 폐기 사유를 입력해주세요.");
+            }
+        }
 
         DisposalDTO disposal = DisposalDTO.builder()
                 .reqUserId(reqUserId)
@@ -255,7 +263,7 @@ public class InventoryService {
                 .processingMethod(request.getProcessingMethod())
                 .disposalType(request.getDisposalType())
                 .disposalReason(request.getDisposalReason())
-                .disposalDetailReason(request.getDisposalDetailReason())
+                .disposalDetailReason(detail)
                 .build();
 
         disposalService.addDisposal(request.getOrderDetailId(), disposal);

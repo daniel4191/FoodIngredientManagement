@@ -6,6 +6,16 @@
     const batchSelect = document.getElementById('disBatch');
     const typeSelect = document.getElementById('disType');
     const reasonSelect = document.getElementById('disReason');
+    const detailWrap = document.getElementById('disDetailWrap');
+    const detailInput = document.getElementById('disDetail');
+    const DIRECT = '직접 입력';
+
+// 상세 사유 칸 보이기/숨기기
+    function toggleDetail(show) {
+        detailWrap.classList.toggle('d-none', !show);
+        detailInput.required = show;
+        if (!show) detailInput.value = '';
+    }
 
     let ingredientId = null;
     let batches = [];
@@ -41,6 +51,7 @@
         document.getElementById('disReqAt').value = dateTime(new Date(Date.now() + 9 * 3600 * 1000).toISOString());
         reasonSelect.replaceChildren(new Option('폐기유형을 먼저 선택하세요', ''));
         reasonSelect.disabled = true;
+        toggleDetail(false);
 
         try {
             // 입고 건 목록 (storeId는 서버 고정값과 맞춤: TODO 로그인)
@@ -69,14 +80,21 @@
     typeSelect.addEventListener('change', async () => {
         reasonSelect.replaceChildren(new Option('선택', ''));
         reasonSelect.disabled = true;
+        toggleDetail(false);                                    // 추가: 유형 바뀌면 숨김
         if (!typeSelect.value) return;
         try {
             const reasons = await getJson('/api/inventory/disposal-reasons?disposalType=' + encodeURIComponent(typeSelect.value));
             reasons.forEach(r => reasonSelect.add(new Option(r, r)));
+            reasonSelect.add(new Option('직접 입력', DIRECT));   // 추가
             reasonSelect.disabled = false;
         } catch (e) {
             alert(e.message);
         }
+    });
+
+// 추가: 사유에서 '직접 입력' 선택 → 상세 사유 칸 표시
+    reasonSelect.addEventListener('change', () => {
+        toggleDetail(reasonSelect.value === DIRECT);
     });
 
     // 등록
@@ -95,8 +113,7 @@
                     processingMethod: document.getElementById('disMethod').value,
                     disposalType: typeSelect.value,
                     disposalReason: reasonSelect.value,
-                    disposalDetailReason: document.getElementById('disDetail').value.trim()
-                })
+                    disposalDetailReason: reasonSelect.value === DIRECT ? detailInput.value.trim() : null                })
             });
             if (!res.ok) throw new Error('폐기 요청에 실패했습니다.');
 

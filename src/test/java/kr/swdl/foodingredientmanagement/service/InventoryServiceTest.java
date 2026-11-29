@@ -308,4 +308,17 @@ public class InventoryServiceTest {
         request.setOrderDetailId(99999L);   // 우리 매장 목록에 없는 입고 건
         Assertions.assertThrows(IllegalArgumentException.class, () -> inventoryService.addStoreDisposal(request));
     }
+
+    @Test
+    public void 직영점_폐기요청_실패_직접입력_사유없음() {
+        Long orderDetailId = inventoryService.getInventoryBatchList(2L, 3L).get(0).getOrderDetailId();
+
+        InventoryDisposalRequestDTO request = new InventoryDisposalRequestDTO();
+        request.setIngredientId(3L);
+        request.setOrderDetailId(orderDetailId);
+        request.setDisposalReason("직접 입력");
+        request.setDisposalDetailReason("   ");
+
+        Assertions.assertThrows(IllegalArgumentException.class, () -> inventoryService.addStoreDisposal(request));
+    }
 }
