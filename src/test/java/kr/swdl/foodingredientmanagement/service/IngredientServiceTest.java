@@ -323,6 +323,42 @@ public class IngredientServiceTest {
     }
 
 
+    @Test
+    @Transactional
+    public void 식재료_화면_등록_성공() {
+        IngredientAddRequestDTO request = new IngredientAddRequestDTO();
+        request.setIngredientName("테스트토마토");
+        request.setMajorCategoryName("비가공식품");
+        request.setSubCategoryName("채소류");
+        request.setOrderUnit("박스");
+        request.setCapacity(1000);
+        request.setCapacityUnit("g");
+        request.setStorageType("냉장");
+        request.setExpirationPeriod(7);
+        request.setManagementMethod("손질");
+        request.setConsumptionPeriod(2);
+        request.setSummerConsumptionPeriod(1);
+        request.setSupplyPrice(15000);
+        request.setSupplyQuantity(10);
+
+        Long id = ingredientService.addIngredient(request);
+        Assertions.assertNotNull(id);
+        Assertions.assertEquals("테스트토마토", ingredientService.getIngredientDetail(id).getIngredientName());
+    }
+
+    @Test
+    @Transactional
+    public void 식재료_화면_등록_실패_식재료명없음() {
+        IngredientAddRequestDTO request = new IngredientAddRequestDTO();
+        Assertions.assertThrows(IllegalArgumentException.class, () -> ingredientService.addIngredient(request));
+    }
+
+    @Test
+    public void 대분류별_소분류_조회_성공() {
+        List<String> list = ingredientService.getSubCategoryListByMajor("비가공식품");
+        Assertions.assertEquals(List.of("계란류", "채소류"), list);
+    }
+
 
 
 

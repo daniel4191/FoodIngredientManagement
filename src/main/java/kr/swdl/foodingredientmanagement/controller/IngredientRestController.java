@@ -1,6 +1,7 @@
 package kr.swdl.foodingredientmanagement.controller;
 
 import com.github.pagehelper.PageInfo;
+import kr.swdl.foodingredientmanagement.dto.IngredientAddRequestDTO;
 import kr.swdl.foodingredientmanagement.dto.IngredientDetailResponseDTO;
 import kr.swdl.foodingredientmanagement.dto.IngredientListResponseDTO;
 import kr.swdl.foodingredientmanagement.dto.IngredientSearchRequestDTO;
@@ -36,5 +37,18 @@ public class IngredientRestController {
     public ResponseEntity<IngredientDetailResponseDTO> getIngredientDetail(@RequestParam Long ingredientId) {
         IngredientDetailResponseDTO detail = ingredientService.getIngredientDetail(ingredientId);
         return detail == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(detail);
+    }
+
+    // 대분류별 소분류 목록 (등록 모달)
+    @GetMapping("/ingredient/sub-categories")
+    public List<String> getSubCategoryList(@RequestParam String majorCategoryName) {
+        return ingredientService.getSubCategoryListByMajor(majorCategoryName);
+    }
+
+    // 식재료 등록
+    @PostMapping("/ingredient")
+    public ResponseEntity<Long> addIngredient(@RequestBody IngredientAddRequestDTO request) {
+        Long ingredientId = ingredientService.addIngredient(request);
+        return ResponseEntity.ok(ingredientId);
     }
 }

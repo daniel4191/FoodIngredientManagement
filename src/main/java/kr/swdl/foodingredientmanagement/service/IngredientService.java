@@ -3,6 +3,7 @@ package kr.swdl.foodingredientmanagement.service;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import kr.swdl.foodingredientmanagement.dto.*;
+import kr.swdl.foodingredientmanagement.repository.IngredientCategoryRepository;
 import kr.swdl.foodingredientmanagement.repository.IngredientRepository;
 import kr.swdl.foodingredientmanagement.exception.CreateFailedException;
 import kr.swdl.foodingredientmanagement.exception.ErrorDomain;
@@ -21,6 +22,7 @@ import java.util.List;
 public class IngredientService {
     private final IngredientRepository ingredientRepository;
     private static final int PAGE_SIZE = 10;
+    private final IngredientCategoryRepository ingredientCategoryRepository;
 
     @Transactional(readOnly = true)
     public PageInfo<IngredientListResponseDTO> getIngredientList(IngredientSearchRequestDTO request, int page) {
@@ -143,4 +145,30 @@ public class IngredientService {
                 .registAt(d.getRegistAt() == null ? null : d.getRegistAt().toLocalDateTime())
                 .build();
     }
+
+    @Transactional(readOnly = true)
+    public List<String> getSubCategoryListByMajor(String majorCategoryName) {
+        return ingredientCategoryRepository.getSubCategoryNameByMajorCategoryName(majorCategoryName);
+    }
+
+    // 식재료 등록 (화면용)
+    public Long addIngredient(IngredientAddRequestDTO request) {
+        IngredientInsertDTO insert = IngredientInsertDTO.builder()
+                .ingredientName(request.getIngredientName())
+                .majorCategoryName(request.getMajorCategoryName())
+                .subCategoryName(request.getSubCategoryName())
+                .orderUnit(request.getOrderUnit())
+                .capacity(request.getCapacity())
+                .capacityUnit(request.getCapacityUnit())
+                .storageType(request.getStorageType())
+                .expirationPeriod(request.getExpirationPeriod())
+                .managementMethod(request.getManagementMethod())
+                .consumptionPeriod(request.getConsumptionPeriod())
+                .summerConsumptionPeriod(request.getSummerConsumptionPeriod())
+                .supplyPrice(request.getSupplyPrice())
+                .supplyQuantity(request.getSupplyQuantity())
+                .build();
+        return addIngredientDetail(insert);
+    }
+
 }
