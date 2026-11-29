@@ -1,11 +1,11 @@
 package kr.swdl.foodingredientmanagement.service;
 
 import com.github.pagehelper.PageInfo;
-import kr.swdl.foodingredientmanagement.controller.request.HQInventorySearchRequestDTO;
-import kr.swdl.foodingredientmanagement.controller.request.StoreInventorySearchRequestDTO;
-import kr.swdl.foodingredientmanagement.controller.response.HQInventoryListResponseDTO;
-import kr.swdl.foodingredientmanagement.controller.response.StoreInventoryDetailResponseDTO;
-import kr.swdl.foodingredientmanagement.controller.response.StoreInventoryListResponseDTO;
+import kr.swdl.foodingredientmanagement.dto.HQInventorySearchRequestDTO;
+import kr.swdl.foodingredientmanagement.dto.StoreInventorySearchRequestDTO;
+import kr.swdl.foodingredientmanagement.dto.HQInventoryListResponseDTO;
+import kr.swdl.foodingredientmanagement.dto.StoreInventoryDetailResponseDTO;
+import kr.swdl.foodingredientmanagement.dto.StoreInventoryListResponseDTO;
 import kr.swdl.foodingredientmanagement.dto.InventoryDisposalRequestDTO;
 import kr.swdl.foodingredientmanagement.repository.vo.InventoryListVO;
 import kr.swdl.foodingredientmanagement.repository.vo.InventoryOrderVO;
