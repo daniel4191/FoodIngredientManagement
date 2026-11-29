@@ -4,6 +4,8 @@ import jakarta.annotation.sql.DataSourceDefinition;
 import lombok.Builder;
 import lombok.Data;
 
+import java.time.LocalDateTime;
+
 /**
  * Please explain the class!!
  *
@@ -34,4 +36,7 @@ public class IngredientInsertDTO {
     // 공급
     private Integer supplyPrice;
     private Integer supplyQuantity;
+
+    private LocalDateTime registAt;
 }
+

@@ -54,8 +54,7 @@
 
 
     <!--    // 3. 식재료 정보 등록-->
-    <insert id="addIngredientDetail"
-            parameterType="kr.swdl.foodingredientmanagement.dto.IngredientInsertDTO"
+    <insert id="addIngredientDetail" parameterType="kr.swdl.foodingredientmanagement.dto.IngredientInsertDTO"
             useGeneratedKeys="true" keyProperty="ingredientId">
         INSERT INTO ingredients (
         ingredient_name,
@@ -88,7 +87,7 @@
         #{supplyPrice},
         #{supplyQuantity},
         'Y',
-        NOW()
+        COALESCE(#{registAt}, NOW())
         )
     </insert>
 
@@ -109,6 +108,7 @@
             <if test="expirationPeriod != null">expiration_period = #{expirationPeriod},</if>
             <if test="supplyPrice != null">supply_price = #{supplyPrice},</if>
             <if test="supplyQuantity != null">supply_quantity = #{supplyQuantity},</if>
+            regist_at = COALESCE(#{registAt}, NOW())
         </set>
         WHERE ingredient_id = #{ingredientId}
     </update>
