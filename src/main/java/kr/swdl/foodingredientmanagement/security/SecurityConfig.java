@@ -26,8 +26,8 @@ public class SecurityConfig {
                         ).permitAll()
                         .requestMatchers("/join").hasRole("HQ_ADMIN")
                         .requestMatchers("/hq/admin/**").hasRole("HQ_ADMIN")
-                        .requestMatchers("/hq/**").hasAnyRole("HQ", "HQ_ADMIN")
-                        .requestMatchers("/store/**").hasAnyRole("STORE")
+                        .requestMatchers("/hq/**", "/api/*/hq/**").hasAnyRole("HQ")
+                        .requestMatchers("/store/**", "/api/*/store/**").hasAnyRole("STORE")
                         .anyRequest().authenticated()
         );
         http.formLogin(form ->
