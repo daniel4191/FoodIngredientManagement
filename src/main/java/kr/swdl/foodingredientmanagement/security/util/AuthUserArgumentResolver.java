@@ -1,4 +1,4 @@
-package kr.swdl.foodingredientmanagement.security.uitl;
+package kr.swdl.foodingredientmanagement.security.util;
 
 import kr.swdl.foodingredientmanagement.dto.UserDTO;
 import kr.swdl.foodingredientmanagement.security.AppUserDetails;
