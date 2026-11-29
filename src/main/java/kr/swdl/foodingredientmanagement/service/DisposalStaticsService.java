@@ -19,7 +19,7 @@ public class DisposalStaticsService {
     private final DisposalStatisticsRepository disposalStatisticsRepository;
     private final StoreRepository storeRepository;
 
-    // 1. 전체 직영점의 전체 발주 대비 통폐기율
+    // 전체 직영점의 전체 발주 대비 통폐기율
     public double getOrderDisposalRateUntilNow(
             LocalDate startDate, LocalDate endDate) {
 
@@ -27,7 +27,7 @@ public class DisposalStaticsService {
                 .getOrderDisposalRateUntilNow(startDate, endDate);
     }
 
-    // 2. 직영점별 발주 대비 통폐기율
+    // 직영점별 발주 대비 통폐기율
     public List<StoreOrderDisposalRateDTO> getOrderDisposalRatesByStore(
             LocalDate startDate, LocalDate endDate) {
 
@@ -38,7 +38,7 @@ public class DisposalStaticsService {
                 .toList();
     }
 
-    // 3. 특정 직영점 식재료별 발주 대비 통폐기율
+    // 특정 직영점 식재료별 발주 대비 통폐기율
     public List<IngredientDisposalRateToOrderByStoreDTO> getStoreIngredientDisposalRates(
             Long storeId, LocalDate startDate, LocalDate endDate) {
 
@@ -49,7 +49,7 @@ public class DisposalStaticsService {
                 .toList();
     }
 
-    // 4. 전체 직영점 식재료별 폐기 비용
+    // 전체 직영점 식재료별 폐기 비용
     public List<DisposalCostByIngredientDTO> getDisposalCostsByIngredient(
             LocalDate startDate, LocalDate endDate) {
 
@@ -60,7 +60,7 @@ public class DisposalStaticsService {
                 .toList();
     }
 
-    // 5. 특정 직영점 식재료별 폐기 비용
+    // 특정 직영점 식재료별 폐기 비용
     public List<DisposalCostByIngredientDTO> getDisposalCostsByIngredientForStore(
             Long storeId, LocalDate startDate, LocalDate endDate) {
 
@@ -71,7 +71,7 @@ public class DisposalStaticsService {
                 .toList();
     }
 
-    // 6. 직영점별 폐기 비용 순위
+    // 직영점별 폐기 비용 순위
     public List<DisposalCostRankingStoreInfoDTO> getStoreDisposalCostRanking(
             LocalDate date) {
 
@@ -82,7 +82,7 @@ public class DisposalStaticsService {
                 .toList();
     }
 
-    // 7. 일자별 폐기 비용 및 수량
+    // 일자별 폐기 비용 및 수량
     public List<DailyDisposalTotalDTO> getDailyDisposalTotalsForPeriod(
             LocalDate today, int day) {
 
@@ -93,7 +93,7 @@ public class DisposalStaticsService {
                 .toList();
     }
 
-    // 8. 특정 직영점 식재료별 발주 수량 대비 폐기 수량 비율
+    // 특정 직영점 식재료별 발주 수량 대비 폐기 수량 비율
     public List<StoreIngredientDisposalQuantityRateDTO> getStoreIngredientDisposalQuantityRates(
             Long storeId) {
 
@@ -104,7 +104,7 @@ public class DisposalStaticsService {
                 .toList();
     }
 
-    // 9. 전체 직영점 식재료별 발주 수량 대비 폐기 수량 비율
+    // 전체 직영점 식재료별 발주 수량 대비 폐기 수량 비율
     public List<IngredientDisposalQuantityRateDTO> getIngredientDisposalQuantityRates() {
 
         return disposalStatisticsRepository
@@ -114,7 +114,7 @@ public class DisposalStaticsService {
                 .toList();
     }
 
-    // 10. 특정 직영점 폐기 유형별 비율
+    // 특정 직영점 폐기 유형별 비율
     public List<StoreDisposalTypeRateDTO> getDisposalTypeRatesByStore(
             Long storeId) {
 
@@ -125,7 +125,7 @@ public class DisposalStaticsService {
                 .toList();
     }
 
-    // 11. 전체 직영점 폐기 유형별 비율
+    // 전체 직영점 폐기 유형별 비율
     public List<DisposalTypeRateDTO> getDisposalTypeRates() {
 
         return disposalStatisticsRepository
@@ -142,9 +142,6 @@ public class DisposalStaticsService {
     }
 
     // ==================== VO -> DTO 변환 ====================
-
-
-    // 직영점별 발주 대비 통폐기율
     private StoreOrderDisposalRateDTO toStoreOrderDisposalRateDTO(StoreOrderDisposalRateVO vo) {
 
         return StoreOrderDisposalRateDTO.builder()
@@ -156,7 +153,6 @@ public class DisposalStaticsService {
                 .build();
     }
 
-    // 특정 직영점 식재료별 발주 대비 통폐기율
     private IngredientDisposalRateToOrderByStoreDTO toIngredientDisposalRateToOrderByStoreDTO(
             IngredientDisposalRateToOrderByStoreVO vo) {
 
@@ -171,7 +167,6 @@ public class DisposalStaticsService {
                 .build();
     }
 
-    // 전체 및 특정 직영점 식재료별 폐기 비용
     private DisposalCostByIngredientDTO toDisposalCostByIngredientDTO(
             DisposalCostByIngredientVO vo) {
 
@@ -183,7 +178,6 @@ public class DisposalStaticsService {
                 .build();
     }
 
-    // 직영점별 폐기 비용 순위
     private DisposalCostRankingStoreInfoDTO toDisposalCostRankingStoreInfoDTO(
             DisposalCostRankingStoreInfoVO vo) {
 
@@ -195,7 +189,6 @@ public class DisposalStaticsService {
                 .build();
     }
 
-    // 일자별 폐기 비용 및 수량
     private DailyDisposalTotalDTO toDailyDisposalTotalDTO(
             DailyDisposalTotalVO vo) {
 
@@ -207,7 +200,6 @@ public class DisposalStaticsService {
                 .build();
     }
 
-    // 특정 직영점 식재료별 발주 수량 대비 폐기 수량 비율
     private StoreIngredientDisposalQuantityRateDTO toStoreIngredientDisposalQuantityRateDTO(
             StoreIngredientDisposalQuantityRateVO vo) {
 
@@ -223,7 +215,6 @@ public class DisposalStaticsService {
                 .build();
     }
 
-    // 전체 직영점 식재료별 발주 수량 대비 폐기 수량 비율
     private IngredientDisposalQuantityRateDTO toIngredientDisposalQuantityRateDTO(
             IngredientDisposalQuantityRateVO vo) {
 
@@ -237,7 +228,6 @@ public class DisposalStaticsService {
                 .build();
     }
 
-    // 특정 직영점 폐기 유형별 비율
     private StoreDisposalTypeRateDTO toStoreDisposalTypeRateDTO(
             StoreDisposalTypeRateVO vo) {
 
@@ -252,7 +242,6 @@ public class DisposalStaticsService {
                 .build();
     }
 
-    // 전체 직영점 폐기 유형별 비율
     private DisposalTypeRateDTO toDisposalTypeRateDTO(
             DisposalTypeRateVO vo) {
 

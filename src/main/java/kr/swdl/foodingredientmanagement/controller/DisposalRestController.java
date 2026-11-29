@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1")
-@Slf4j
 public class DisposalRestController {
 
     private final DisposalService disposalService;
@@ -77,9 +76,6 @@ public class DisposalRestController {
     public ResponseEntity<?> getDisposalDetailByDisposalId(
             @AuthUser UserDTO userDTO,
             @PathVariable("disposalId") Long disposalId) {
-
-        log.info("{}", userDTO);
-
         DisposalDetailDTO dto = disposalService.getDisposalDetailByDisposalId(disposalId);
         return ResponseEntity.ok(DisposalDetailResponseDTO.builder()
                 .disposalId(dto.getDisposalId())
