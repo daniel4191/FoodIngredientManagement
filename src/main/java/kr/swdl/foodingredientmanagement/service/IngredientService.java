@@ -2,10 +2,7 @@ package kr.swdl.foodingredientmanagement.service;
 
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
-import kr.swdl.foodingredientmanagement.dto.IngredientDetailDTO;
-import kr.swdl.foodingredientmanagement.dto.IngredientInsertDTO;
-import kr.swdl.foodingredientmanagement.dto.IngredientListResponseDTO;
-import kr.swdl.foodingredientmanagement.dto.IngredientSearchRequestDTO;
+import kr.swdl.foodingredientmanagement.dto.*;
 import kr.swdl.foodingredientmanagement.repository.IngredientRepository;
 import kr.swdl.foodingredientmanagement.exception.CreateFailedException;
 import kr.swdl.foodingredientmanagement.exception.ErrorDomain;
@@ -119,5 +116,29 @@ public class IngredientService {
     @Transactional(readOnly = true)
     public List<String> getStorageTypeList() {
         return ingredientRepository.getStorageTypeList();
+    }
+
+    // 식재료 상세 (화면용)
+    @Transactional(readOnly = true)
+    public IngredientDetailResponseDTO getIngredientDetail(Long ingredientId) {
+        IngredientDetailDTO d = ingredientRepository.findIngredientDetail(ingredientId);
+        if (d == null) return null;   // 없는 식재료
+
+        return IngredientDetailResponseDTO.builder()
+                .ingredientId(d.getIngredientId())
+                .ingredientName(d.getIngredientName())
+                .majorCategoryName(d.getMajorCategoryName())
+                .subCategoryName(d.getSubCategoryName())
+                .orderUnit(d.getOrderUnit())
+                .capacity(d.getCapacity())
+                .capacityUnit(d.getCapacityUnit())
+                .storageType(d.getStorageType())
+                .supplyPrice(d.getSupplyPrice())
+                .supplyQuantity(d.getSupplyQuantity())
+                .managementMethod(d.getManagementMethod())
+                .expirationPeriod(d.getExpirationPeriod())
+                .consumptionPeriod(d.getConsumptionPeriod())
+                .summerConsumptionPeriod(d.getSummerConsumptionPeriod())
+                .build();
     }
 }

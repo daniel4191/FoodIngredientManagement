@@ -1,10 +1,7 @@
 package kr.swdl.foodingredientmanagement.service;
 
 import com.github.pagehelper.PageInfo;
-import kr.swdl.foodingredientmanagement.dto.IngredientDetailDTO;
-import kr.swdl.foodingredientmanagement.dto.IngredientInsertDTO;
-import kr.swdl.foodingredientmanagement.dto.IngredientListResponseDTO;
-import kr.swdl.foodingredientmanagement.dto.IngredientSearchRequestDTO;
+import kr.swdl.foodingredientmanagement.dto.*;
 import kr.swdl.foodingredientmanagement.repository.IngredientRepository;
 import kr.swdl.foodingredientmanagement.repository.vo.IngredientListVO;
 import lombok.extern.slf4j.Slf4j;
@@ -309,6 +306,18 @@ public class IngredientServiceTest {
         PageInfo<IngredientListResponseDTO> page = ingredientService.getIngredientList(request, 2);
         Assertions.assertEquals(7, page.getList().size());
         Assertions.assertEquals(2, page.getPageNum());
+    }
+
+    @Test
+    public void 식재료_상세_화면_조회_성공() {
+        IngredientDetailResponseDTO detail = ingredientService.getIngredientDetail(3L);
+        Assertions.assertNotNull(detail);
+        Assertions.assertEquals("양파", detail.getIngredientName());
+    }
+
+    @Test
+    public void 식재료_상세_화면_조회_실패() {
+        Assertions.assertNull(ingredientService.getIngredientDetail(99999L));
     }
 
 

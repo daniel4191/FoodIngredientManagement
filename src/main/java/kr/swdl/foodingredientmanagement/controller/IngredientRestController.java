@@ -1,10 +1,12 @@
 package kr.swdl.foodingredientmanagement.controller;
 
 import com.github.pagehelper.PageInfo;
+import kr.swdl.foodingredientmanagement.dto.IngredientDetailResponseDTO;
 import kr.swdl.foodingredientmanagement.dto.IngredientListResponseDTO;
 import kr.swdl.foodingredientmanagement.dto.IngredientSearchRequestDTO;
 import kr.swdl.foodingredientmanagement.service.IngredientService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,5 +29,12 @@ public class IngredientRestController {
     public PageInfo<IngredientListResponseDTO> getIngredientList(@ModelAttribute IngredientSearchRequestDTO request,
                                                                  @RequestParam(defaultValue = "1") int page) {
         return ingredientService.getIngredientList(request, page);
+    }
+
+    // 식재료 상세
+    @GetMapping("/ingredient/detail")
+    public ResponseEntity<IngredientDetailResponseDTO> getIngredientDetail(@RequestParam Long ingredientId) {
+        IngredientDetailResponseDTO detail = ingredientService.getIngredientDetail(ingredientId);
+        return detail == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(detail);
     }
 }
