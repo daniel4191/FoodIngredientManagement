@@ -203,7 +203,16 @@ public class IngredientService {
     // 식재료 수정 (화면용)
     public void updateIngredient(Long ingredientId, IngredientAddRequestDTO request) {
         String sub = prepareSubCategory(request.getMajorCategoryName(), request.getSubCategoryName());
-        updateIngredient(toInsertDTO(ingredientId, request, sub));   // 기존 수정 로직 재사용 (존재 확인, 실패 예외)
+        updateIngredient(toInsertDTO(ingredientId, request, sub));
+    }
+
+    // 선택 식재료 삭제 (화면용, 사용 안 함 처리)
+    public int deleteIngredients(IngredientDeleteRequestDTO request) {
+        List<Long> ids = request.getIngredientIds();
+        if (ids == null || ids.isEmpty()) {
+            throw new IllegalArgumentException("삭제할 식재료를 선택해주세요.");
+        }
+        return ingredientRepository.updateIngredientUnusable(ids);
     }
 
 }

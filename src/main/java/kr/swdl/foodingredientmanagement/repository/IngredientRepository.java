@@ -46,4 +46,6 @@ public interface IngredientRepository {
     // 보관유형 드롭다운 목록
     List<String> getStorageTypeList();
 
+    // 선택 식재료 사용 안 함 처리
+    int updateIngredientUnusable(@Param("ids") List<Long> ids);
 }

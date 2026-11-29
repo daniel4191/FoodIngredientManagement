@@ -420,5 +420,25 @@ public class IngredientServiceTest {
     }
 
 
+    @Test
+    @Transactional
+    public void 식재료_선택_삭제_성공() {
+        IngredientDeleteRequestDTO request = new IngredientDeleteRequestDTO();
+        request.setIngredientIds(List.of(3L));
+
+        int count = ingredientService.deleteIngredients(request);
+
+        Assertions.assertEquals(1, count);
+        Assertions.assertEquals("N", ingredientService.getIngredientDetail(3L).getUsableFlag());
+        Assertions.assertTrue(ingredientService.getIngredientList(null, null, "양파").stream()
+                .noneMatch(i -> i.getIngredientId() == 3L));                                      
+    }
+
+    @Test
+    public void 식재료_선택_삭제_실패_선택없음() {
+        Assertions.assertThrows(IllegalArgumentException.class,
+                () -> ingredientService.deleteIngredients(new IngredientDeleteRequestDTO()));
+    }
+
 
 }

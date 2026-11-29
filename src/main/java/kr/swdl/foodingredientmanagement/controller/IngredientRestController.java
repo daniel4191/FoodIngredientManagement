@@ -1,10 +1,7 @@
 package kr.swdl.foodingredientmanagement.controller;
 
 import com.github.pagehelper.PageInfo;
-import kr.swdl.foodingredientmanagement.dto.IngredientAddRequestDTO;
-import kr.swdl.foodingredientmanagement.dto.IngredientDetailResponseDTO;
-import kr.swdl.foodingredientmanagement.dto.IngredientListResponseDTO;
-import kr.swdl.foodingredientmanagement.dto.IngredientSearchRequestDTO;
+import kr.swdl.foodingredientmanagement.dto.*;
 import kr.swdl.foodingredientmanagement.service.IngredientService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -58,5 +55,11 @@ public class IngredientRestController {
                                                  @RequestBody IngredientAddRequestDTO request) {
         ingredientService.updateIngredient(ingredientId, request);
         return ResponseEntity.ok().build();
+    }
+
+    // 선택 식재료 삭제
+    @DeleteMapping("/ingredient")
+    public ResponseEntity<Integer> deleteIngredients(@RequestBody IngredientDeleteRequestDTO request) {
+        return ResponseEntity.ok(ingredientService.deleteIngredients(request));
     }
 }
