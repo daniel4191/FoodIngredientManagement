@@ -2,8 +2,9 @@ package kr.swdl.foodingredientmanagement.service;
 
 import kr.swdl.foodingredientmanagement.dto.IngredientDetailDTO;
 import kr.swdl.foodingredientmanagement.dto.IngredientInsertDTO;
-import kr.swdl.foodingredientmanagement.dto.IngredientListDTO;
+import kr.swdl.foodingredientmanagement.dto.IngredientListResponseDTO;
 import kr.swdl.foodingredientmanagement.repository.IngredientRepository;
+import kr.swdl.foodingredientmanagement.repository.vo.IngredientListVO;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -25,9 +26,9 @@ public class IngredientServiceTest {
 //
     @Test
     public void 식재료_목록_조회_성공() {
-        List<IngredientListDTO> list = ingredientRepository.findIngredientList("냉장", null, "치");
+        List<IngredientListVO> list = ingredientRepository.getIngredientList("냉장", null, "치");
         Assertions.assertFalse(list.isEmpty());
-        for (IngredientListDTO info : list) {
+        for (IngredientListVO info : list) {
             Assertions.assertEquals("냉장", info.getStorageType());
             log.info("{}", info);
         }
@@ -35,14 +36,14 @@ public class IngredientServiceTest {
 
     @Test
     public void 식재료_전체_목록_조회_성공() {
-        List<IngredientListDTO> list = ingredientService.findIngredientList(null, null, null);
+        List<IngredientListResponseDTO> list = ingredientService.getIngredientList(null, null, null);
         Assertions.assertFalse(list.isEmpty());
         Assertions.assertNotNull(list.get(0).getIngredientId());
     }
 
     @Test
     public void 식재료_목록조회_실패() {
-        List<IngredientListDTO> list = ingredientRepository.findIngredientList(null, null, "없음식재료명");
+        List<IngredientListVO> list = ingredientRepository.getIngredientList(null, null, "없음식재료명");
         Assertions.assertTrue(list.isEmpty());
     }
     @Test

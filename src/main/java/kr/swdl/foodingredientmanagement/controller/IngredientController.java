@@ -21,7 +21,7 @@ public class IngredientController {
     // 식재료 목록 화면
     @GetMapping("/ingredientList")
     public String ingredientList(Model model) {
-        model.addAttribute("list", ingredientService.findIngredientList(null, null, null));
+        model.addAttribute("list", ingredientService.getIngredientList(null, null, null));
         return "ingredient/ingredientList";
     }
 }

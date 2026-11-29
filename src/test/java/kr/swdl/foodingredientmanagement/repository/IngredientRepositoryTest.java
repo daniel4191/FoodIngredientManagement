@@ -2,7 +2,7 @@ package kr.swdl.foodingredientmanagement.repository;
 
 import kr.swdl.foodingredientmanagement.dto.IngredientDetailDTO;
 import kr.swdl.foodingredientmanagement.dto.IngredientInsertDTO;
-import kr.swdl.foodingredientmanagement.dto.IngredientListDTO;
+import kr.swdl.foodingredientmanagement.repository.vo.IngredientListVO;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,7 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @Slf4j
@@ -22,91 +21,91 @@ public class IngredientRepositoryTest {
 
     @Test
     void 식재료_전체_목록_조회(){
-        List<IngredientListDTO> list = ingredientRepository.findIngredientList();
+        List<IngredientListVO> list = ingredientRepository.getIngredientList();
         assertThat(list).isNotEmpty();
 
-        for (IngredientListDTO ingredientDTO : list){
-            log.info("식재료 명:  {}" , ingredientDTO.getIngredientName());
-            log.info("분류 :  {}" , ingredientDTO.getSubCategoryName());
-            log.info("용량 :  {}" , ingredientDTO.getCapacity());
-            log.info("용량 단위 :  {}" , ingredientDTO.getCapacityUnit());
-            log.info("보관 유형 :  {}" , ingredientDTO.getStorageType());
-            log.info("단가:  {}" , ingredientDTO.getSupplyPrice());
+        for (IngredientListVO ingredientListVO : list){
+            log.info("식재료 명:  {}" , ingredientListVO.getIngredientName());
+            log.info("분류 :  {}" , ingredientListVO.getSubCategoryName());
+            log.info("용량 :  {}" , ingredientListVO.getCapacity());
+            log.info("용량 단위 :  {}" , ingredientListVO.getCapacityUnit());
+            log.info("보관 유형 :  {}" , ingredientListVO.getStorageType());
+            log.info("단가:  {}" , ingredientListVO.getSupplyPrice());
         }
     }
 
     @Test
     void 식재료_분류별_목록_조회(){
-        List<IngredientListDTO> list = ingredientRepository.findIngredientList("냉장", null, null);
+        List<IngredientListVO> list = ingredientRepository.getIngredientList("냉장", null, null);
         assertThat(list).isNotEmpty();
 
-        for (IngredientListDTO ingredientDTO : list){
-            log.info("식재료 명:  {}" , ingredientDTO.getIngredientName());
-            log.info("분류 :  {}" , ingredientDTO.getSubCategoryName());
-            log.info("용량 :  {}" , ingredientDTO.getCapacity());
-            log.info("용량 단위 :  {}" , ingredientDTO.getCapacityUnit());
-            log.info("보관 유형 :  {}" , ingredientDTO.getStorageType());
-            log.info("단가:  {}" , ingredientDTO.getSupplyPrice());
+        for (IngredientListVO ingredientListVO : list){
+            log.info("식재료 명:  {}" , ingredientListVO.getIngredientName());
+            log.info("분류 :  {}" , ingredientListVO.getSubCategoryName());
+            log.info("용량 :  {}" , ingredientListVO.getCapacity());
+            log.info("용량 단위 :  {}" , ingredientListVO.getCapacityUnit());
+            log.info("보관 유형 :  {}" , ingredientListVO.getStorageType());
+            log.info("단가:  {}" , ingredientListVO.getSupplyPrice());
         }
     }
 
     @Test
     void 식재료_보관유형별_목록_조회(){
-        List<IngredientListDTO> list = ingredientRepository.findIngredientList(null, "채소류", null);
+        List<IngredientListVO> list = ingredientRepository.getIngredientList(null, "채소류", null);
         assertThat(list).isNotEmpty();
 
-        for (IngredientListDTO ingredientDTO : list){
-            log.info("식재료 명:  {}" , ingredientDTO.getIngredientName());
-            log.info("분류 :  {}" , ingredientDTO.getSubCategoryName());
-            log.info("용량 :  {}" , ingredientDTO.getCapacity());
-            log.info("용량 단위 :  {}" , ingredientDTO.getCapacityUnit());
-            log.info("보관 유형 :  {}" , ingredientDTO.getStorageType());
-            log.info("단가:  {}" , ingredientDTO.getSupplyPrice());
+        for (IngredientListVO ingredientListVO : list){
+            log.info("식재료 명:  {}" , ingredientListVO.getIngredientName());
+            log.info("분류 :  {}" , ingredientListVO.getSubCategoryName());
+            log.info("용량 :  {}" , ingredientListVO.getCapacity());
+            log.info("용량 단위 :  {}" , ingredientListVO.getCapacityUnit());
+            log.info("보관 유형 :  {}" , ingredientListVO.getStorageType());
+            log.info("단가:  {}" , ingredientListVO.getSupplyPrice());
         }
 
     }
     @Test
     void 식재료_식재료명_목록_조회(){
-        List<IngredientListDTO> list = ingredientRepository.findIngredientList(null, null, "치");
+        List<IngredientListVO> list = ingredientRepository.getIngredientList(null, null, "치");
         assertThat(list).isNotEmpty();
 
-        for (IngredientListDTO ingredientDTO : list){
-            log.info("식재료 명:  {}" , ingredientDTO.getIngredientName());
-            log.info("분류 :  {}" , ingredientDTO.getSubCategoryName());
-            log.info("용량 :  {}" , ingredientDTO.getCapacity());
-            log.info("용량 단위 :  {}" , ingredientDTO.getCapacityUnit());
-            log.info("보관 유형 :  {}" , ingredientDTO.getStorageType());
-            log.info("단가:  {}" , ingredientDTO.getSupplyPrice());
+        for (IngredientListVO ingredientListVO : list){
+            log.info("식재료 명:  {}" , ingredientListVO.getIngredientName());
+            log.info("분류 :  {}" , ingredientListVO.getSubCategoryName());
+            log.info("용량 :  {}" , ingredientListVO.getCapacity());
+            log.info("용량 단위 :  {}" , ingredientListVO.getCapacityUnit());
+            log.info("보관 유형 :  {}" , ingredientListVO.getStorageType());
+            log.info("단가:  {}" , ingredientListVO.getSupplyPrice());
         }
     }
 
     @Test
     void 식재료_식재료명_분류_목록_조회(){
-        List<IngredientListDTO> list = ingredientRepository.findIngredientList(null, "유제품류", "치");
+        List<IngredientListVO> list = ingredientRepository.getIngredientList(null, "유제품류", "치");
         assertThat(list).isNotEmpty();
 
-        for (IngredientListDTO ingredientDTO : list){
-            log.info("식재료 명:  {}" , ingredientDTO.getIngredientName());
-            log.info("분류 :  {}" , ingredientDTO.getSubCategoryName());
-            log.info("용량 :  {}" , ingredientDTO.getCapacity());
-            log.info("용량 단위 :  {}" , ingredientDTO.getCapacityUnit());
-            log.info("보관 유형 :  {}" , ingredientDTO.getStorageType());
-            log.info("단가:  {}" , ingredientDTO.getSupplyPrice());
+        for (IngredientListVO ingredientListVO : list){
+            log.info("식재료 명:  {}" , ingredientListVO.getIngredientName());
+            log.info("분류 :  {}" , ingredientListVO.getSubCategoryName());
+            log.info("용량 :  {}" , ingredientListVO.getCapacity());
+            log.info("용량 단위 :  {}" , ingredientListVO.getCapacityUnit());
+            log.info("보관 유형 :  {}" , ingredientListVO.getStorageType());
+            log.info("단가:  {}" , ingredientListVO.getSupplyPrice());
         }
     }
 
     @Test
     void 식재료_식재료명_보관유형_목록_조회(){
-        List<IngredientListDTO> list = ingredientRepository.findIngredientList("냉장", null, "치");
+        List<IngredientListVO> list = ingredientRepository.getIngredientList("냉장", null, "치");
         assertThat(list).isNotEmpty();
 
-        for (IngredientListDTO ingredientDTO : list){
-            log.info("식재료 명:  {}" , ingredientDTO.getIngredientName());
-            log.info("분류 :  {}" , ingredientDTO.getSubCategoryName());
-            log.info("용량 :  {}" , ingredientDTO.getCapacity());
-            log.info("용량 단위 :  {}" , ingredientDTO.getCapacityUnit());
-            log.info("보관 유형 :  {}" , ingredientDTO.getStorageType());
-            log.info("단가:  {}" , ingredientDTO.getSupplyPrice());
+        for (IngredientListVO ingredientListVO : list){
+            log.info("식재료 명:  {}" , ingredientListVO.getIngredientName());
+            log.info("분류 :  {}" , ingredientListVO.getSubCategoryName());
+            log.info("용량 :  {}" , ingredientListVO.getCapacity());
+            log.info("용량 단위 :  {}" , ingredientListVO.getCapacityUnit());
+            log.info("보관 유형 :  {}" , ingredientListVO.getStorageType());
+            log.info("단가:  {}" , ingredientListVO.getSupplyPrice());
         }
     }
 

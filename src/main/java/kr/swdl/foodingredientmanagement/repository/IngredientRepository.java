@@ -2,7 +2,7 @@ package kr.swdl.foodingredientmanagement.repository;
 
 import kr.swdl.foodingredientmanagement.dto.IngredientDetailDTO;
 import kr.swdl.foodingredientmanagement.dto.IngredientInsertDTO;
-import kr.swdl.foodingredientmanagement.dto.IngredientListDTO;
+import kr.swdl.foodingredientmanagement.repository.vo.IngredientListVO;
 import kr.swdl.foodingredientmanagement.repository.vo.IngredientVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -13,14 +13,14 @@ import java.util.List;
 public interface IngredientRepository {
     // 1. 식재료 목록 조회 (본사)
     //      목록 전체 조회
-    List<IngredientListDTO> findIngredientList();
+    List<IngredientListVO> getIngredientList();
 
     //      분류로 목록 조회
     //      보관유형 목록 조회
     //      식재료명 목록 조회
     //      식재료명 + 분류 목록 조회
     //      식재료명 + 보관유형 목록 조회
-    List<IngredientListDTO> findIngredientList(
+    List<IngredientListVO> getIngredientList(
                         @Param("storageType") String storageType,
                         @Param("subCategoryName") String subCategoryName,
                         @Param("ingredientName") String ingredientName

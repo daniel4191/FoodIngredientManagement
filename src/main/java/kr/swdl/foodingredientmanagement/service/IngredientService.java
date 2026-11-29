@@ -2,7 +2,7 @@ package kr.swdl.foodingredientmanagement.service;
 
 import kr.swdl.foodingredientmanagement.dto.IngredientDetailDTO;
 import kr.swdl.foodingredientmanagement.dto.IngredientInsertDTO;
-import kr.swdl.foodingredientmanagement.dto.IngredientListDTO;
+import kr.swdl.foodingredientmanagement.dto.IngredientListResponseDTO;
 import kr.swdl.foodingredientmanagement.repository.IngredientRepository;
 import kr.swdl.foodingredientmanagement.exception.CreateFailedException;
 import kr.swdl.foodingredientmanagement.exception.ErrorDomain;
@@ -22,11 +22,20 @@ public class IngredientService {
 
     //  식재료 목록 조회 (본사)
     @Transactional(readOnly = true)
-    public List<IngredientListDTO> findIngredientList(String storageType,
-                                                     String subCategoryName,
-                                                     String ingredientName) {
-        return ingredientRepository.findIngredientList(storageType, subCategoryName, ingredientName);
-    }
+    public List<IngredientListResponseDTO> getIngredientList(String storageType,
+                                                             String subCategoryName,
+                                                             String ingredientName) {
+        return ingredientRepository.getIngredientList(storageType, subCategoryName, ingredientName).stream()
+                .map(vo -> IngredientListResponseDTO.builder()
+                        .ingredientId(vo.getIngredientId())
+                        .ingredientName(vo.getIngredientName())
+                        .subCategoryName(vo.getSubCategoryName())
+                        .capacity(vo.getCapacity())
+                        .capacityUnit(vo.getCapacityUnit())
+                        .storageType(vo.getStorageType())
+                        .supplyPrice(vo.getSupplyPrice())
+                        .build())
+                .toList(); }
 
     //         식재료    상세 조회 (본사)
     @Transactional(readOnly = true)
