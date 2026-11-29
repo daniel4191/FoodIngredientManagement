@@ -49,5 +49,8 @@ function searchIngredient() {
     const storageType = document.getElementById('storageType').value;
     if (storageType) params.append('storageType', storageType);
 
+    const ingredientName = document.getElementById('ingredientName').value.trim();
+    if (ingredientName) params.append('ingredientName', ingredientName);
+
     loadIngredientList(params);
 }

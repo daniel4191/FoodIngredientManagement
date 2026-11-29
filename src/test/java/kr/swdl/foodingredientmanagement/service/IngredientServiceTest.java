@@ -265,6 +265,31 @@ public class IngredientServiceTest {
             }
         }
 
+    @Test
+    public void 식재료_식재료명_검색_성공() {
+        List<IngredientListResponseDTO> list = ingredientService.getIngredientList(null, null, "양");
+        Assertions.assertFalse(list.isEmpty());
+        for (IngredientListResponseDTO info : list) {
+            Assertions.assertTrue(info.getIngredientName().contains("양"));
+        }
+    }
+
+    @Test
+    public void 식재료_식재료명_검색_실패() {
+        List<IngredientListResponseDTO> list = ingredientService.getIngredientList(null, null, "없는식재료");
+        Assertions.assertTrue(list.isEmpty());
+    }
+
+    @Test
+    public void 식재료_전체조건_검색_성공() {
+        List<IngredientListResponseDTO> list = ingredientService.getIngredientList("냉장", "채소류", "양");
+        for (IngredientListResponseDTO info : list) {
+            Assertions.assertEquals("냉장", info.getStorageType());
+            Assertions.assertEquals("채소류", info.getSubCategoryName());
+            Assertions.assertTrue(info.getIngredientName().contains("양"));
+        }
+    }
+
 
 
 

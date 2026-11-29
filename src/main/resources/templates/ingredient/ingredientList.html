@@ -42,10 +42,12 @@
                         <div class="col-md-4">
                             <label class="form-label fw-semibold mb-1" for="ingredientName">식재료명</label>
                             <input type="text" class="form-control form-control-sm" id="ingredientName"
-                                   name="ingredientName" placeholder="식재료명을 입력하세요">
+                                   name="ingredientName" placeholder="식재료명을 입력하세요"
+                                   th:value="${filter != null ? filter.ingredientName : null}">
                         </div>
                         <div class="col-auto">
-                            <button type="button" id="searchBtn" class="btn btn-primary btn-sm">검색</button>                        </div>
+                            <button type="button" id="searchBtn" class="btn btn-primary btn-sm">검색</button>
+                        </div>
                     </form>
                 </div>
             </section>
