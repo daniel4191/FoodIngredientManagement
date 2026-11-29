@@ -3,50 +3,83 @@ package kr.swdl.foodingredientmanagement.controller;
 import kr.swdl.foodingredientmanagement.controller.request.DisposalAppInfoRequestDTO;
 import kr.swdl.foodingredientmanagement.controller.response.DisposalDetailResponseDTO;
 import kr.swdl.foodingredientmanagement.dto.*;
+import kr.swdl.foodingredientmanagement.security.uitl.AuthUser;
 import kr.swdl.foodingredientmanagement.service.DisposalService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
+@RequestMapping("/api/v1")
+@Slf4j
 public class DisposalRestController {
 
     private final DisposalService disposalService;
 
-    @GetMapping("/api/hqDisposalList")
-    public ResponseEntity<?> getHqDisposalList(@ModelAttribute HqDisposalSerachFilterDTO filter, @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "5") int size) {
-        return ResponseEntity.ok().body(disposalService.getHqDisposals(filter, 2L, page, size));
+    @GetMapping("/hq/disposalList")
+    public ResponseEntity<?> getHqDisposalList(
+            @AuthUser UserDTO userDTO,
+            @ModelAttribute HqDisposalSerachFilterDTO filter,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "5") int size) {
+        return ResponseEntity.ok().body(disposalService.getHqDisposals(filter, userDTO.getUserId(), page, size));
     }
 
-    @GetMapping("/api/storeDisposalList")
-    public ResponseEntity<?> getStoreDisposalList(@ModelAttribute StoreDisposalSerachFilterDTO filter, @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "5") int size) {
-        filter.setStoreId(4L);
-        return ResponseEntity.ok().body(disposalService.getStoreDisposals(filter, page, size));
-    }
-
-    @PatchMapping("/api/hq/approve/{disposalId}")
-    public void approveDisposal(@PathVariable("disposalId") Long disposalId, @RequestBody DisposalApproveRequestDTO disposalApproveRequestDTO) {
-        disposalService.approveDisposal(2L, disposalId
+    @PatchMapping("/hq/approve/{disposalId}")
+    public void approveDisposal(
+            @AuthUser UserDTO userDTO,
+            @PathVariable("disposalId") Long disposalId,
+            @RequestBody DisposalApproveRequestDTO disposalApproveRequestDTO) {
+        disposalService.approveDisposal(userDTO.getUserId(), disposalId
                 , DisposalDTO.builder()
                         .disposalId(disposalId)
                         .disposalStatus(disposalApproveRequestDTO.getDisposalStatus())
                         .rejectReason(disposalApproveRequestDTO.getRejectReason()).build());
     }
 
-    @PatchMapping("/api/store/disposalApproveInfo/{disposalId}")
-    public void updateDisposalAppInfo(@PathVariable("disposalId") Long disposalId, @ModelAttribute DisposalAppInfoRequestDTO disposalAppInfoRequestDTO) {
-        disposalService.updateDisposalAppInfo(4L, disposalId, DisposalAppInfoDTO.builder()
+    @GetMapping("/hq/disposalSummary")
+    public ResponseEntity<?> getHqDisposalSummary(@AuthUser UserDTO userDTO) {
+        return ResponseEntity.ok(disposalService.getHqDisposalSummary(userDTO.getUserId()));
+    }
+
+    @PatchMapping("/store/disposalApproveInfo/{disposalId}")
+    public void updateDisposalAppInfo(
+            @AuthUser UserDTO userDTO,
+            @PathVariable("disposalId") Long disposalId,
+            @ModelAttribute DisposalAppInfoRequestDTO disposalAppInfoRequestDTO) {
+        disposalService.updateDisposalAppInfo(userDTO.getUserId(), disposalId, DisposalAppInfoDTO.builder()
                 .disposalImg(disposalAppInfoRequestDTO.getDisposalImg()).build());
     }
 
-    @DeleteMapping("/api/store/disposal/{disposalId}")
+    @GetMapping("/store/disposalList")
+    public ResponseEntity<?> getStoreDisposalList(
+            @AuthUser UserDTO userDTO,
+            @ModelAttribute StoreDisposalSerachFilterDTO filter,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "5") int size) {
+        return ResponseEntity.ok().body(disposalService.getStoreDisposals(filter, userDTO.getStoreId(), page, size));
+    }
+
+    @DeleteMapping("/store/disposal/{disposalId}")
     public void deleteDisposal(@PathVariable("disposalId") Long disposalId) {
         disposalService.deleteDisposal(disposalId);
     }
 
-    @GetMapping("/api/disposal/{disposalId}")
-    public ResponseEntity<?> getDisposalDetailByDisposalId(@PathVariable("disposalId") Long disposalId) {
+    @GetMapping("/store/needToUpdateAppInfoCount")
+    public ResponseEntity<?> getCountNeedToUpdateAppInfoByStoreId(
+            @AuthUser UserDTO userDTO) {
+        return ResponseEntity.ok(disposalService.getCountNeedToUpdateAppInfoByStoreId(userDTO.getStoreId()));
+    }
+
+    @GetMapping("/disposal/{disposalId}")
+    public ResponseEntity<?> getDisposalDetailByDisposalId(
+            @AuthUser UserDTO userDTO,
+            @PathVariable("disposalId") Long disposalId) {
+
+        log.info("{}", userDTO);
+
         DisposalDetailDTO dto = disposalService.getDisposalDetailByDisposalId(disposalId);
         return ResponseEntity.ok(DisposalDetailResponseDTO.builder()
                 .disposalId(dto.getDisposalId())
@@ -78,7 +111,7 @@ public class DisposalRestController {
                 .checkUserName(dto.getCheckUserName())
                 .checkUserRole(dto.getCheckUserRole())
                 .disposalImg(dto.getDisposalImg())
-                .role("STORE")
+                .role(userDTO.getRole())
                 .build());
     }
 }

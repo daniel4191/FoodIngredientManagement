@@ -12,14 +12,14 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/disposal-statistics")
+@RequestMapping("/api/v1")
 public class MainPageRestController {
 
     private final DisposalStaticsService disposalStaticsService;
 
 
     // 특정 직영점 식재료별 폐기 비용
-    @GetMapping("/stores/{storeId}/ingredient-costs")
+    @GetMapping("/ingredientDisposalCosts/{storeId}")
     public List<DisposalCostByIngredientDTO>
     getDisposalCostsByIngredientForStore(
             @PathVariable("storeId") Long storeId
@@ -35,7 +35,7 @@ public class MainPageRestController {
 
 
     // 특정 직영점 폐기 유형별 비율
-    @GetMapping("/stores/{storeId}/type-rates")
+    @GetMapping("/disposalTypeRates/{storeId}")
     public List<StoreDisposalTypeRateDTO>
     getDisposalTypeRatesByStore(
             @PathVariable("storeId") Long storeId
@@ -47,7 +47,7 @@ public class MainPageRestController {
 
 
     // 특정 직영점 식재료별 수량 폐기율
-    @GetMapping("/stores/{storeId}/ingredient-quantity-rates")
+    @GetMapping("/ingredientDisposalQuantityRates/{storeId}")
     public List<StoreIngredientDisposalQuantityRateDTO>
     getStoreIngredientDisposalQuantityRates(
             @PathVariable("storeId") Long storeId
@@ -59,7 +59,7 @@ public class MainPageRestController {
 
 
     // 특정 직영점 식재료별 건수 폐기율
-    @GetMapping("/stores/{storeId}/ingredient-count-rates")
+    @GetMapping("/ingredientDisposalCountRates/{storeId}")
     public List<IngredientDisposalRateToOrderByStoreDTO>
     getStoreIngredientDisposalRates(
             @PathVariable("storeId") Long storeId

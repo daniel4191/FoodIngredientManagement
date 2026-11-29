@@ -411,7 +411,7 @@ public class DisposalServiceTest {
     public void 직영점_폐기_목록_조회() {
         int page = 1;
         int size = 100;
-        PageInfo<StoreDisposalListDTO> storeDisposals = disposalService.getStoreDisposals(StoreDisposalSerachFilterDTO.builder().storeId(1L).build(), page, size);
+        PageInfo<StoreDisposalListDTO> storeDisposals = disposalService.getStoreDisposals(StoreDisposalSerachFilterDTO.builder().storeId(1L).build(), 4L, page, size);
         List<StoreDisposalListDTO> list = storeDisposals.getList();
         for (StoreDisposalListDTO dto : list) {
             log.info("{}", dto);

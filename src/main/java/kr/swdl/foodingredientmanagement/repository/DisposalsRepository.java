@@ -41,4 +41,12 @@ public interface DisposalsRepository {
     DisposalDetailVO getDisposalDetailByDisposalId(@Param("disposalId") Long disposalId);
 
     int updateDisposalStatusToCompleted(Long disposalId);
+
+    int getCountNeedToUpdateAppInfoByStoreId(Long storeId);
+
+    int getCountPendingDisposalsByStoreIds(@Param("storeIds") List<Long> storeIds);
+
+    int getCountByTodayDisposedByStoreIds(@Param("storeIds") List<Long> storeIds);
+
+    int getSumByTodayDisposedPriceByStoreIds(@Param("storeIds") List<Long> storeIds);
 }
