@@ -43,4 +43,7 @@ public interface IngredientRepository {
     // 분류 드롭다운 목록
     List<String> getSubCategoryList();
 
+    // 보관유형 드롭다운 목록
+    List<String> getStorageTypeList();
+
 }

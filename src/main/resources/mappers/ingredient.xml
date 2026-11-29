@@ -151,4 +151,11 @@
         ORDER BY sub_category_name
     </select>
 
+    <!-- 보관유형 드롭다운 목록 -->
+    <select id="getStorageTypeList" resultType="String">
+        SELECT DISTINCT storage_type
+        FROM ingredients
+        ORDER BY storage_type
+    </select>
+
 </mapper>

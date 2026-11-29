@@ -244,7 +244,28 @@ public class IngredientServiceTest {
         Assertions.assertFalse(list.isEmpty());
         for (IngredientListResponseDTO info : list) {
             Assertions.assertEquals("채소류", info.getSubCategoryName());
+        } }
+
+
+        @Test
+        public void 식재료_보관유형_검색_성공() {
+            List<IngredientListResponseDTO> list = ingredientService.getIngredientList("냉동", null, null);
+            Assertions.assertFalse(list.isEmpty());
+            for (IngredientListResponseDTO info : list) {
+                Assertions.assertEquals("냉동", info.getStorageType());
+            }
         }
-    }
+
+        @Test
+        public void 식재료_분류_보관유형_검색_성공() {
+            List<IngredientListResponseDTO> list = ingredientService.getIngredientList("냉장", "채소류", null);
+            for (IngredientListResponseDTO info : list) {
+                Assertions.assertEquals("냉장", info.getStorageType());
+                Assertions.assertEquals("채소류", info.getSubCategoryName());
+            }
+        }
+
+
+
 
 }

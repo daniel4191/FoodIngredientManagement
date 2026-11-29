@@ -96,4 +96,10 @@ public class IngredientService {
     public List<String> getSubCategoryList() {
         return ingredientRepository.getSubCategoryList();
     }
+
+    // 보관유형 드롭다운 목록
+    @Transactional(readOnly = true)
+    public List<String> getStorageTypeList() {
+        return ingredientRepository.getStorageTypeList();
+    }
 }

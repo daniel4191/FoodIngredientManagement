@@ -32,6 +32,10 @@
                             <label class="form-label fw-semibold mb-1" for="storageType">보관유형</label>
                             <select class="form-select form-select-sm" id="storageType" name="storageType">
                                 <option value="">전체 보관유형</option>
+                                <option th:each="type : ${storageTypeList}"
+                                        th:value="${type}"
+                                        th:text="${type}"
+                                        th:selected="${filter != null and type == filter.storageType}">냉장</option>
                             </select>
                         </div>
 

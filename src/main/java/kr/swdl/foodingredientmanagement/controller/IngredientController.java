@@ -27,6 +27,7 @@ public class IngredientController {
         model.addAttribute("list", ingredientService.getIngredientList(
                 filter.getStorageType(), filter.getSubCategoryName(), filter.getIngredientName()));
         model.addAttribute("subCategoryList", ingredientService.getSubCategoryList());
+        model.addAttribute("storageTypeList", ingredientService.getStorageTypeList());
         return "ingredient/ingredientList";
     }
 }

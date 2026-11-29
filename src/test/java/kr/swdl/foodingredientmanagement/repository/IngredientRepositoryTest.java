@@ -217,4 +217,10 @@ public class IngredientRepositoryTest {
         assertThat(list).contains("채소류");
         log.info("{}", list);
     }
+
+    @Test
+    void 식재료_보관유형_목록_조회() {
+        List<String> list = ingredientRepository.getStorageTypeList();
+        assertThat(list).containsExactly("냉동", "냉장", "실온");
+    }
 }

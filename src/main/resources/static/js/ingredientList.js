@@ -46,5 +46,8 @@ function searchIngredient() {
     const subCategoryName = document.getElementById('subCategoryName').value;
     if (subCategoryName) params.append('subCategoryName', subCategoryName);
 
+    const storageType = document.getElementById('storageType').value;
+    if (storageType) params.append('storageType', storageType);
+
     loadIngredientList(params);
 }
