@@ -5,7 +5,7 @@
 <mapper namespace="kr.swdl.foodingredientmanagement.repository.InventoryRepository">
 
 
-    <select id="getInventoryList" resultType="kr.swdl.foodingredientmanagement.dto.InventoryListDTO">
+    <select id="getInventoryList" resultType="kr.swdl.foodingredientmanagement.repository.vo.InventoryListVO">
         SELECT
         s.store_id               AS storeId,
         i.ingredient_id          AS ingredientId,
@@ -58,7 +58,7 @@
 
 
 
-    <select id="getInventoryDetail" resultType="kr.swdl.foodingredientmanagement.dto.InventoryListDTO">
+    <select id="getInventoryDetail" resultType="kr.swdl.foodingredientmanagement.repository.vo.InventoryListVO">
         SELECT
             s.store_id                  AS storeId,
             i.ingredient_id             AS ingredientId,
@@ -90,7 +90,7 @@
     </select>
 
 
-    <select id="getInventoryOrder" resultType="kr.swdl.foodingredientmanagement.dto.InventoryOrderDTO">
+    <select id="getInventoryOrder" resultType="kr.swdl.foodingredientmanagement.repository.vo.InventoryOrderVO">
         SELECT
             od.order_detail_id                                            AS orderDetailId,
             od.ingredient_id                                              AS ingredientId,
@@ -108,7 +108,7 @@
     </select>
 
 
-    <select id="getInventoryUsageList" resultType="kr.swdl.foodingredientmanagement.dto.InventoryUsageListDTO">
+    <select id="getInventoryUsageList" resultType="kr.swdl.foodingredientmanagement.repository.vo.InventoryUsageListVO">
 
         SELECT
             iu.consumption_at              AS consumptionAt,
@@ -130,13 +130,15 @@
     </select>
 
 
-    <select id="getStoreInventoryList" resultType="kr.swdl.foodingredientmanagement.dto.InventoryListDTO">
+    <select id="getStoreInventoryList" resultType="kr.swdl.foodingredientmanagement.repository.vo.InventoryListVO">
         SELECT
+        s.store_id          AS storeId,
+        i.ingredient_id     AS ingredientId,
         s.store_name        AS storeName,
         i.sub_category_name AS subCategoryName,
         i.ingredient_name   AS ingredientName,
         i.storage_type      AS storageType,
-        od.current_quantity AS currentQuantity,
+        SUM(od.current_quantity) AS currentQuantity,
         i.order_unit        AS orderUnit,
         u.user_name         AS userName
         FROM order_details od
@@ -145,14 +147,19 @@
         JOIN users u       ON s.user_id        = u.user_id
         JOIN ingredients i ON od.ingredient_id = i.ingredient_id
         WHERE od.current_quantity > 0
+        AND od.order_status = '승인'
+        AND od.store_at IS NOT NULL
         AND o.store_id = #{storeId}
+
         <if test="subCategoryName != null and subCategoryName != ''">
             AND i.sub_category_name = #{subCategoryName}
         </if>
-        <if test="ingredientId != null">
-            AND i.ingredient_id = #{ingredientId}
+        <if test="ingredientName != null and ingredientName != ''">
+            AND i.ingredient_name LIKE CONCAT('%', #{ingredientName}, '%')
         </if>
-        ORDER BY i.sub_category_name, i.ingredient_name, od.store_at
+        GROUP BY s.store_id, s.store_name, i.ingredient_id, i.sub_category_name,
+        i.ingredient_name, i.storage_type, i.order_unit, u.user_name
+        ORDER BY i.sub_category_name, i.ingredient_name
     </select>
 
 
@@ -181,6 +188,37 @@
         SET current_quantity = #{newQuantity}
         WHERE order_detail_id = #{orderDetailId}
     </update>
+
+    <select id="getSubCategoryList" resultType="String">
+        SELECT DISTINCT sub_category_name
+        FROM ingredients
+        ORDER BY sub_category_name
+    </select>
+
+    <!-- 폐기용: 직영점·식재료의 남은 수량이 있는 입고 건 목록 -->
+    <select id="getInventoryBatchList" resultType="kr.swdl.foodingredientmanagement.repository.vo.InventoryBatchVO">
+        SELECT
+        od.order_detail_id                                            AS orderDetailId,
+        od.manufacture_at                                             AS manufactureAt,
+        DATE_ADD(od.manufacture_at, INTERVAL i.expiration_period DAY) AS expirationDate,
+        od.store_at                                                   AS storeAt,
+        iu.consumption_at                                             AS consumptionAt,
+        od.order_quantity                                             AS orderQuantity,
+        od.current_quantity                                           AS currentQuantity,
+        i.order_unit                                                  AS orderUnit
+        FROM order_details od
+        JOIN orders o      ON od.order_id      = o.order_id
+        JOIN ingredients i ON od.ingredient_id = i.ingredient_id
+        LEFT JOIN (SELECT order_detail_id, MIN(consumption_at) AS consumption_at
+        FROM inventory_usages
+        GROUP BY order_detail_id) iu ON iu.order_detail_id = od.order_detail_id
+        WHERE o.store_id         = #{storeId}
+        AND od.ingredient_id   = #{ingredientId}
+        AND od.current_quantity > 0
+        AND od.order_status    = '승인'
+        AND od.store_at IS NOT NULL
+        ORDER BY od.store_at
+    </select>
 
 
 

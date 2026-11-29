@@ -31,7 +31,7 @@ public class DisposalServiceTest {
     @Autowired
     private InventoryRepository inventoryRepository;
     @Autowired
-    private MBIngredientRepository mBIngredientRepository;
+    private IngredientRepository ingredientRepository;
     @Autowired
     private DisposalsRepository disposalsRepository;
     @Autowired
@@ -70,7 +70,7 @@ public class DisposalServiceTest {
         if (null == orderDetailVO) Assertions.fail();
         log.info("Disposal inventory dump : {}", orderDetailVO);
 
-        IngredientDetailDTO ingredientDTO = mBIngredientRepository.findIngredientDetail(orderDetailVO.getIngredientId());
+        IngredientDetailDTO ingredientDTO = ingredientRepository.findIngredientDetail(orderDetailVO.getIngredientId());
         if (null == ingredientDTO) Assertions.fail();
 
         DisposalVO disposalVO = DisposalVO.builder()

@@ -21,17 +21,17 @@ public class TestController {
         return "disposal/hqDisposalStatistics";
     }
 
-    @GetMapping("/ingredientList")
+    @GetMapping("/test/ingredientList")
     public String ingredientList(){
         return "ingredient/ingredientList";
     }
 
-    @GetMapping("/storeInventoryList")
+    @GetMapping("/test/storeInventoryList")
     public String storeInventoryList(){
         return "inventory/storeInventoryList";
     }
 
-    @GetMapping("/hqInventoryList")
+    @GetMapping("/test/hqInventoryList")
     public String hqInventoryList(){
         return "inventory/hqInventoryList";
     }

@@ -2,11 +2,12 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="kr.swdl.foodingredientmanagement.repository.MBIngredientRepository">
+<mapper namespace="kr.swdl.foodingredientmanagement.repository.IngredientRepository">
 
 <!--    // 1. 식재료 목록 전체 조회-->
-    <select id="findIngredientList" resultType="kr.swdl.foodingredientmanagement.dto.IngredientListDTO">
+    <select id="getIngredientList" resultType="kr.swdl.foodingredientmanagement.repository.vo.IngredientListVO">
         SELECT
+        ingredient_id     AS ingredientId,
         ingredient_name   AS ingredientName,
         sub_category_name AS subCategoryName,
         capacity          AS capacity,
@@ -15,6 +16,7 @@
         supply_price      AS supplyPrice
         FROM ingredients
         <where>
+            usable_flag = 'Y'
             <if test="storageType != null and storageType != ''">
                 AND storage_type = #{storageType}
             </if>
@@ -25,6 +27,7 @@
                 AND ingredient_name LIKE CONCAT('%', #{ingredientName}, '%')
             </if>
         </where>
+        ORDER BY sub_category_name, ingredient_name
     </select>
 
     <!--    // 2. 식재료 상세 정보-->
@@ -52,8 +55,7 @@
 
 
     <!--    // 3. 식재료 정보 등록-->
-    <insert id="addIngredientDetail"
-            parameterType="kr.swdl.foodingredientmanagement.dto.IngredientInsertDTO"
+    <insert id="addIngredientDetail" parameterType="kr.swdl.foodingredientmanagement.dto.IngredientInsertDTO"
             useGeneratedKeys="true" keyProperty="ingredientId">
         INSERT INTO ingredients (
         ingredient_name,
@@ -86,7 +88,7 @@
         #{supplyPrice},
         #{supplyQuantity},
         'Y',
-        NOW()
+        COALESCE(#{registAt}, NOW())
         )
     </insert>
 
@@ -107,6 +109,7 @@
             <if test="expirationPeriod != null">expiration_period = #{expirationPeriod},</if>
             <if test="supplyPrice != null">supply_price = #{supplyPrice},</if>
             <if test="supplyQuantity != null">supply_quantity = #{supplyQuantity},</if>
+            regist_at = COALESCE(#{registAt}, NOW())
         </set>
         WHERE ingredient_id = #{ingredientId}
     </update>
@@ -141,5 +144,30 @@
         FROM ingredients
         WHERE ingredient_id = #{ingredientId}
     </select>
+
+    <!-- 분류 드롭다운 목록 -->
+    <select id="getSubCategoryList" resultType="String">
+        SELECT DISTINCT sub_category_name
+        FROM ingredients
+        ORDER BY sub_category_name
+    </select>
+
+    <!-- 보관유형 드롭다운 목록 -->
+    <select id="getStorageTypeList" resultType="String">
+        SELECT DISTINCT storage_type
+        FROM ingredients
+        ORDER BY storage_type
+    </select>
+
+    <!-- 선택 식재료 사용 안 함 처리 (소프트 삭제) -->
+    <update id="updateIngredientUnusable">
+        UPDATE ingredients
+        SET usable_flag = 'N'
+        WHERE ingredient_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND usable_flag = 'Y'
+    </update>
 
 </mapper>

@@ -25,7 +25,7 @@ public class DisposalService {
     private final DisposalAppInfosRepository disposalAppInfosRepository;
     private final DisposalsRepository disposalsRepository;
     private final InventoryRepository inventoryRepository;
-    private final MBIngredientRepository mbIngredientRepository;
+    private final IngredientRepository ingredientRepository;
     private final ImageHandler imageHandler;
 
     @Transactional
@@ -41,7 +41,8 @@ public class DisposalService {
         if (null == orderDetailVO) {
             throw new NotFoundException(ErrorDomain.ORDER_DETAIL);
         }
-        IngredientVO ingredientVO = mbIngredientRepository.findIngredientById(orderDetailVO.getIngredientId());
+
+        IngredientVO ingredientVO = ingredientRepository.findIngredientById(orderDetailVO.getIngredientId());
         if (null == ingredientVO) {
             throw new NotFoundException(ErrorDomain.INGREDIENT);
         }
