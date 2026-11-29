@@ -1,9 +1,6 @@
 package kr.swdl.foodingredientmanagement.repository;
 
-import kr.swdl.foodingredientmanagement.repository.vo.InventoryListVO;
-import kr.swdl.foodingredientmanagement.repository.vo.InventoryOrderVO;
-import kr.swdl.foodingredientmanagement.repository.vo.InventoryUsageListVO;
-import kr.swdl.foodingredientmanagement.repository.vo.OrderDetailVO;
+import kr.swdl.foodingredientmanagement.repository.vo.*;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -49,6 +46,10 @@ public interface InventoryRepository {
   InventoryOrderVO getInventoryOrder(@Param("orderDetailId") Long orderDetailId);
 
   List<String> getSubCategoryList();
+
+  // 폐기용 입고 건 목록
+  List<InventoryBatchVO> getInventoryBatchList(@Param("storeId") Long storeId,
+                                               @Param("ingredientId") Long ingredientId);
 
 
 

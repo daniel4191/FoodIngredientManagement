@@ -6,6 +6,7 @@ import kr.swdl.foodingredientmanagement.controller.request.StoreInventorySearchR
 import kr.swdl.foodingredientmanagement.controller.response.HQInventoryListResponseDTO;
 import kr.swdl.foodingredientmanagement.controller.response.StoreInventoryDetailResponseDTO;
 import kr.swdl.foodingredientmanagement.controller.response.StoreInventoryListResponseDTO;
+import kr.swdl.foodingredientmanagement.dto.InventoryDisposalRequestDTO;
 import kr.swdl.foodingredientmanagement.repository.vo.InventoryListVO;
 import kr.swdl.foodingredientmanagement.repository.vo.InventoryOrderVO;
 import kr.swdl.foodingredientmanagement.repository.vo.InventoryUsageListVO;
@@ -291,5 +292,20 @@ public class InventoryServiceTest {
     public void 직영점_재고_상세_조회_실패() {
         StoreInventoryDetailResponseDTO detail = inventoryService.getStoreInventoryDetail(99999L);
         Assertions.assertNull(detail);
+    }
+
+
+
+    @Test
+    public void 폐기유형_목록_조회_성공() {
+        Assertions.assertTrue(inventoryService.getDisposalTypeList().contains("위생(변질)"));
+    }
+
+    @Test
+    public void 직영점_폐기요청_실패_다른매장_입고건() {
+        InventoryDisposalRequestDTO request = new InventoryDisposalRequestDTO();
+        request.setIngredientId(3L);
+        request.setOrderDetailId(99999L);   // 우리 매장 목록에 없는 입고 건
+        Assertions.assertThrows(IllegalArgumentException.class, () -> inventoryService.addStoreDisposal(request));
     }
 }

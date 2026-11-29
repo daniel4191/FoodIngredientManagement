@@ -195,6 +195,31 @@
         ORDER BY sub_category_name
     </select>
 
+    <!-- 폐기용: 직영점·식재료의 남은 수량이 있는 입고 건 목록 -->
+    <select id="getInventoryBatchList" resultType="kr.swdl.foodingredientmanagement.repository.vo.InventoryBatchVO">
+        SELECT
+        od.order_detail_id                                            AS orderDetailId,
+        od.manufacture_at                                             AS manufactureAt,
+        DATE_ADD(od.manufacture_at, INTERVAL i.expiration_period DAY) AS expirationDate,
+        od.store_at                                                   AS storeAt,
+        iu.consumption_at                                             AS consumptionAt,
+        od.order_quantity                                             AS orderQuantity,
+        od.current_quantity                                           AS currentQuantity,
+        i.order_unit                                                  AS orderUnit
+        FROM order_details od
+        JOIN orders o      ON od.order_id      = o.order_id
+        JOIN ingredients i ON od.ingredient_id = i.ingredient_id
+        LEFT JOIN (SELECT order_detail_id, MIN(consumption_at) AS consumption_at
+        FROM inventory_usages
+        GROUP BY order_detail_id) iu ON iu.order_detail_id = od.order_detail_id
+        WHERE o.store_id         = #{storeId}
+        AND od.ingredient_id   = #{ingredientId}
+        AND od.current_quantity > 0
+        AND od.order_status    = '승인'
+        AND od.store_at IS NOT NULL
+        ORDER BY od.store_at
+    </select>
+
 
 
 

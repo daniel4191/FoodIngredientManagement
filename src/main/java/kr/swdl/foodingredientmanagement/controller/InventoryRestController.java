@@ -7,6 +7,8 @@ import kr.swdl.foodingredientmanagement.controller.response.HQInventoryDetailRes
 import kr.swdl.foodingredientmanagement.controller.response.HQInventoryListResponseDTO;
 import kr.swdl.foodingredientmanagement.controller.response.StoreInventoryDetailResponseDTO;
 import kr.swdl.foodingredientmanagement.controller.response.StoreInventoryListResponseDTO;
+import kr.swdl.foodingredientmanagement.dto.InventoryBatchResponseDTO;
+import kr.swdl.foodingredientmanagement.dto.InventoryDisposalRequestDTO;
 import kr.swdl.foodingredientmanagement.service.InventoryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -57,5 +59,30 @@ public class InventoryRestController {
     public ResponseEntity<StoreInventoryDetailResponseDTO> getStoreInventoryDetail(@RequestParam Long ingredientId) {
         StoreInventoryDetailResponseDTO detail = inventoryService.getStoreInventoryDetail(ingredientId);
         return detail == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(detail);
+    }
+
+    // 직영점 폐기 요청
+    @PostMapping("/store/inventory/disposal")
+    public ResponseEntity<Void> addStoreDisposal(@RequestBody InventoryDisposalRequestDTO request) {
+        inventoryService.addStoreDisposal(request);
+        return ResponseEntity.ok().build();
+    }
+    // 폐기용 입고 건 목록
+    @GetMapping("/inventory/batches")
+    public List<InventoryBatchResponseDTO> getInventoryBatchList(@RequestParam Long storeId,
+                                                                 @RequestParam Long ingredientId) {
+        return inventoryService.getInventoryBatchList(storeId, ingredientId);
+    }
+
+    // 폐기유형 목록
+    @GetMapping("/inventory/disposal-types")
+    public List<String> getDisposalTypeList() {
+        return inventoryService.getDisposalTypeList();
+    }
+
+    // 폐기유형별 사유 목록
+    @GetMapping("/inventory/disposal-reasons")
+    public List<String> getDisposalReasonList(@RequestParam String disposalType) {
+        return inventoryService.getDisposalReasonList(disposalType);
     }
 }

@@ -5,6 +5,11 @@ import com.github.pagehelper.PageInfo;
 import kr.swdl.foodingredientmanagement.controller.request.HQInventorySearchRequestDTO;
 import kr.swdl.foodingredientmanagement.controller.request.StoreInventorySearchRequestDTO;
 import kr.swdl.foodingredientmanagement.controller.response.*;
+import kr.swdl.foodingredientmanagement.dto.DisposalDTO;
+import kr.swdl.foodingredientmanagement.dto.InventoryBatchResponseDTO;
+import kr.swdl.foodingredientmanagement.dto.InventoryDisposalRequestDTO;
+import kr.swdl.foodingredientmanagement.repository.DisposalCategoryRepository;
+import kr.swdl.foodingredientmanagement.repository.vo.InventoryBatchVO;
 import kr.swdl.foodingredientmanagement.repository.vo.InventoryListVO;
 import kr.swdl.foodingredientmanagement.repository.vo.InventoryOrderVO;
 import kr.swdl.foodingredientmanagement.repository.vo.InventoryUsageListVO;
@@ -21,6 +26,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class InventoryService {
     private final InventoryRepository inventoryRepository;
+    private final DisposalCategoryRepository disposalCategoryRepository;
+    private final DisposalService disposalService;
 
     // 본사 전체 재고 목록 조회
     public List<InventoryListVO> getInventoryList() {
@@ -215,4 +222,59 @@ public class InventoryService {
                 .usageList(usageList)
                 .build();
     }
+
+
+    // 폐기유형 목록
+    public List<String> getDisposalTypeList() {
+        return disposalCategoryRepository.getDisposalTypes();
+    }
+
+    // 폐기유형별 사유 목록
+    public List<String> getDisposalReasonList(String disposalType) {
+        return disposalCategoryRepository.getDisposalReasonsByDisposalType(disposalType);
+    }
+
+
+
+
+    // 직영점 폐기 요청 (입고 건 통폐기)
+    public void addStoreDisposal(InventoryDisposalRequestDTO request) {
+        Long storeId = 2L;      // TODO: 로그인 세션
+        Long reqUserId = 5L;    // TODO: 로그인 사용자 (이홍대, STORE)
+
+        // 우리 매장의, 그 식재료의, 남은 수량이 있는 입고 건인지 확인 (다른 매장 재고 폐기 방지)
+        InventoryBatchVO batch = inventoryRepository.getInventoryBatchList(storeId, request.getIngredientId()).stream()
+                .filter(b -> b.getOrderDetailId().equals(request.getOrderDetailId()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("폐기할 수 없는 입고 건입니다."));
+
+        DisposalDTO disposal = DisposalDTO.builder()
+                .reqUserId(reqUserId)
+                .disposalUnit("통폐기")
+                .disposalQuantity(batch.getCurrentQuantity())
+                .processingMethod(request.getProcessingMethod())
+                .disposalType(request.getDisposalType())
+                .disposalReason(request.getDisposalReason())
+                .disposalDetailReason(request.getDisposalDetailReason())
+                .build();
+
+        disposalService.addDisposal(request.getOrderDetailId(), disposal);
+    }
+
+    // 폐기용 입고 건 목록
+    public List<InventoryBatchResponseDTO> getInventoryBatchList(Long storeId, Long ingredientId) {
+        return inventoryRepository.getInventoryBatchList(storeId, ingredientId).stream()
+                .map(vo -> InventoryBatchResponseDTO.builder()
+                        .orderDetailId(vo.getOrderDetailId())
+                        .manufactureAt(toLocalDateTime(vo.getManufactureAt()))
+                        .expirationDate(toLocalDateTime(vo.getExpirationDate()))
+                        .storeAt(toLocalDateTime(vo.getStoreAt()))
+                        .consumptionAt(toLocalDateTime(vo.getConsumptionAt()))
+                        .orderQuantity(vo.getOrderQuantity())
+                        .currentQuantity(vo.getCurrentQuantity())
+                        .orderUnit(vo.getOrderUnit())
+                        .build())
+                .toList();
+    }
+
 }
