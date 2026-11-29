@@ -411,7 +411,7 @@ public class DisposalServiceTest {
     public void 직영점_폐기_목록_조회() {
         int page = 1;
         int size = 100;
-        PageInfo<StoreDisposalListDTO> storeDisposals = disposalService.getStoreDisposals(StoreDisposalSerachFilterDTO.builder().storeId(1L).build(), page, size);
+        PageInfo<StoreDisposalListDTO> storeDisposals = disposalService.getStoreDisposals(StoreDisposalSerachFilterDTO.builder().storeId(1L).build(), 4L, page, size);
         List<StoreDisposalListDTO> list = storeDisposals.getList();
         for (StoreDisposalListDTO dto : list) {
             log.info("{}", dto);
@@ -436,5 +436,13 @@ public class DisposalServiceTest {
     @Test
     public void 특정_직영점_확인필요_폐기_개수() {
         Assertions.assertEquals(disposalService.countNeedToConfirmByStoreId(1L), 6);
+    }
+
+    @Test
+    public void 폐기_상세조회() {
+        Long disposalId = 50L;
+        DisposalDetailDTO dto = disposalService.getDisposalDetailByDisposalId(disposalId);
+        Assertions.assertNotNull(dto);
+        log.info("dump dto : {}", dto);
     }
 }

@@ -3,15 +3,14 @@ package kr.swdl.foodingredientmanagement.dto;
 import lombok.Getter;
 import lombok.Setter;
 
-@Getter
 @Setter
-public class OrderSearchDTO {
-    private String searchType;
-    private String searchKeyword;
+@Getter
+public class OrderStoreSearchDTO {
+    private Long storeId;
+    private Long orderId;
 
     private String startDate;
     private String endDate;
-
     private String dateType;
     private String orderStatus;
 

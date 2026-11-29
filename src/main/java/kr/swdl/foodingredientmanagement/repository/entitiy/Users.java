@@ -19,6 +19,6 @@ public class Users {
     private String email;
     private String password;
     private String userName;
-    private String role; // HQ_USER, HQ_ADMIN, STORE_STAFF
+    private String role; // HQ_USER, HQ_ADMIN, STORE
     private Long storeId;
 }
