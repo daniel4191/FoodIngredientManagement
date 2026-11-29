@@ -19,6 +19,8 @@ public class IngredientServiceTest {
 
     @Autowired
     private IngredientRepository ingredientRepository;
+    @Autowired
+    private IngredientService ingredientService;
 
 //
     @Test
@@ -29,6 +31,13 @@ public class IngredientServiceTest {
             Assertions.assertEquals("냉장", info.getStorageType());
             log.info("{}", info);
         }
+    }
+
+    @Test
+    public void 식재료_전체_목록_조회_성공() {
+        List<IngredientListDTO> list = ingredientService.findIngredientList(null, null, null);
+        Assertions.assertFalse(list.isEmpty());
+        Assertions.assertNotNull(list.get(0).getIngredientId());
     }
 
     @Test
@@ -207,11 +216,6 @@ public class IngredientServiceTest {
         Assertions.assertNull(ingredientRepository.findIngredientDetail(ingredientInsertDTO1.getIngredientId()));
         Assertions.assertNull(ingredientRepository.findIngredientDetail(ingredientInsertDTO2.getIngredientId()));
     }
-
-
-
-
-
 
 
     @Test

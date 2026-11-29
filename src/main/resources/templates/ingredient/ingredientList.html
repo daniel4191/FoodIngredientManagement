@@ -59,8 +59,25 @@
                                 <th scope="col">상세</th>
                             </tr>
                             </thead>
-                            <tbody>
-                            <!-- 기존 목록 스크립트의 렌더링 영역 -->
+                            <tbody id="ingredientTableBody">
+                            <tr th:each="item : ${list}">
+                                <td>
+                                    <input type="checkbox" class="form-check-input ingredient-check"
+                                           th:value="${item.ingredientId}" aria-label="선택">
+                                </td>
+                                <td th:text="${item.ingredientName}">계란</td>
+                                <td th:text="${item.subCategoryName}">계란류</td>
+                                <td th:text="|${item.capacity} ${item.capacityUnit}|">1000 g</td>
+                                <td th:text="${item.storageType}">냉장</td>
+                                <td th:text="|${#numbers.formatInteger(item.supplyPrice, 1, 'COMMA')}원|">0원</td>
+                                <td>
+                                    <button type="button" class="btn btn-outline-primary btn-sm btn-detail"
+                                            th:data-ingredient-id="${item.ingredientId}">상세</button>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(list)}">
+                                <td colspan="7" class="text-center text-secondary py-4">등록된 식재료가 없습니다.</td>
+                            </tr>
                             </tbody>
                         </table>
                     </div>

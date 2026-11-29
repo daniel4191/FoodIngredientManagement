@@ -15,5 +15,7 @@ public class IngredientListDTO {
 
     private int supplyQuantity;
 
+    private Long ingredientId;
+
 
 }

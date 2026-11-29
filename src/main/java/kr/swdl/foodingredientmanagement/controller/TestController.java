@@ -21,7 +21,7 @@ public class TestController {
         return "disposal/hqDisposalStatistics";
     }
 
-    @GetMapping("/ingredientList")
+    @GetMapping("/test/ingredientList")
     public String ingredientList(){
         return "ingredient/ingredientList";
     }
