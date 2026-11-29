@@ -22,6 +22,10 @@
                             <label class="form-label fw-semibold mb-1" for="subCategoryName">분류</label>
                             <select class="form-select form-select-sm" id="subCategoryName" name="subCategoryName">
                                 <option value="">전체 분류</option>
+                                <option th:each="category : ${subCategoryList}"
+                                        th:value="${category}"
+                                        th:text="${category}"
+                                        th:selected="${filter != null and category == filter.subCategoryName}">계란류</option>
                             </select>
                         </div>
                         <div class="col-md-3">
@@ -37,8 +41,7 @@
                                    name="ingredientName" placeholder="식재료명을 입력하세요">
                         </div>
                         <div class="col-auto">
-                            <button type="submit" class="btn btn-primary btn-sm">검색</button>
-                        </div>
+                            <button type="button" id="searchBtn" class="btn btn-primary btn-sm">검색</button>                        </div>
                     </form>
                 </div>
             </section>
@@ -123,5 +126,6 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="/js/ingredientDetailModal.js"></script>
 <script src="/js/ingredientRegister.js"></script>
+<script src="/js/ingredientList.js"></script>
 </body>
 </html>

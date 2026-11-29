@@ -90,4 +90,10 @@ public class IngredientService {
         int result = ingredientRepository.deleteIngredientDetail(ids);
         return result;
     }
+
+    // 분류 드롭다운 목록
+    @Transactional(readOnly = true)
+    public List<String> getSubCategoryList() {
+        return ingredientRepository.getSubCategoryList();
+    }
 }

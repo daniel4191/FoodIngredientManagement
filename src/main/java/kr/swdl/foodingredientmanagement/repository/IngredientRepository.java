@@ -40,4 +40,7 @@ public interface IngredientRepository {
 
     IngredientVO findIngredientById(Long ingredientId);
 
+    // 분류 드롭다운 목록
+    List<String> getSubCategoryList();
+
 }

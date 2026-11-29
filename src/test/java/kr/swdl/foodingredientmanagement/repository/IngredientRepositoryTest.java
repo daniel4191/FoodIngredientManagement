@@ -209,4 +209,12 @@ public class IngredientRepositoryTest {
         }
     }
 
+    @Test
+    void 식재료_분류_목록_조회() {
+        List<String> list = ingredientRepository.getSubCategoryList();
+
+        assertThat(list).isNotEmpty();
+        assertThat(list).contains("채소류");
+        log.info("{}", list);
+    }
 }

@@ -231,4 +231,20 @@ public class IngredientServiceTest {
         Assertions.fail();
     }
 
+    @Test
+    public void 식재료_분류_목록_조회_성공() {
+        List<String> list = ingredientService.getSubCategoryList();
+        Assertions.assertFalse(list.isEmpty());
+        Assertions.assertTrue(list.contains("채소류"));
+    }
+
+    @Test
+    public void 식재료_분류_검색_성공() {
+        List<IngredientListResponseDTO> list = ingredientService.getIngredientList(null, "채소류", null);
+        Assertions.assertFalse(list.isEmpty());
+        for (IngredientListResponseDTO info : list) {
+            Assertions.assertEquals("채소류", info.getSubCategoryName());
+        }
+    }
+
 }
