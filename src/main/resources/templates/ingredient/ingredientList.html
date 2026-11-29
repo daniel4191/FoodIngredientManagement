@@ -17,22 +17,24 @@
             <section class="card hq-card mb-3" aria-label="식재료 검색">
                 <div class="card-body px-3 py-2">
                     <form class="row g-2 align-items-end" data-search-table="ingredientTable">
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold mb-1" for="ingredientKeyword">검색</label>
-                            <input type="text" class="form-control form-control-sm" id="ingredientKeyword"
-                                   name="keyword" placeholder="식재료명을 입력하세요">
-                        </div>
+
                         <div class="col-md-3">
-                            <label class="form-label fw-semibold mb-1" for="ingredientCategory">분류</label>
-                            <select class="form-select form-select-sm" id="ingredientCategory" name="category">
+                            <label class="form-label fw-semibold mb-1" for="subCategoryName">분류</label>
+                            <select class="form-select form-select-sm" id="subCategoryName" name="subCategoryName">
                                 <option value="">전체 분류</option>
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label fw-semibold mb-1" for="ingredientStorageType">보관유형</label>
-                            <select class="form-select form-select-sm" id="ingredientStorageType" name="storageType">
+                            <label class="form-label fw-semibold mb-1" for="storageType">보관유형</label>
+                            <select class="form-select form-select-sm" id="storageType" name="storageType">
                                 <option value="">전체 보관유형</option>
                             </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold mb-1" for="ingredientName">식재료명</label>
+                            <input type="text" class="form-control form-control-sm" id="ingredientName"
+                                   name="ingredientName" placeholder="식재료명을 입력하세요">
                         </div>
                         <div class="col-auto">
                             <button type="submit" class="btn btn-primary btn-sm">검색</button>
@@ -51,10 +53,10 @@
                                     <input type="checkbox" class="form-check-input" id="selectAllIngredients"
                                            aria-label="현재 목록 전체 선택">
                                 </th>
-                                <th scope="col">식재료명</th>
                                 <th scope="col">분류</th>
-                                <th scope="col">용량 단위</th>
                                 <th scope="col">보관유형</th>
+                                <th scope="col">식재료명</th>
+                                <th scope="col">용량 단위</th>
                                 <th scope="col">단가</th>
                                 <th scope="col">상세</th>
                             </tr>
@@ -65,10 +67,10 @@
                                     <input type="checkbox" class="form-check-input ingredient-check"
                                            th:value="${item.ingredientId}" aria-label="선택">
                                 </td>
-                                <td th:text="${item.ingredientName}">계란</td>
                                 <td th:text="${item.subCategoryName}">계란류</td>
-                                <td th:text="|${item.capacity} ${item.capacityUnit}|">1000 g</td>
                                 <td th:text="${item.storageType}">냉장</td>
+                                <td th:text="${item.ingredientName}">계란</td>
+                                <td th:text="|${item.capacity} ${item.capacityUnit}|">1000 g</td>
                                 <td th:text="|${#numbers.formatInteger(item.supplyPrice, 1, 'COMMA')}원|">0원</td>
                                 <td>
                                     <button type="button" class="btn btn-outline-primary btn-sm btn-detail"
