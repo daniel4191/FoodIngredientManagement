@@ -296,20 +296,19 @@ public class DisposalsRepositoryTest {
     @Test
     @Transactional
     public void 금일_폐기_건수() {
-        // 테스트 폐기 추가
-        System.out.println(disposalsRepository.getCountByTodayDisposed());
+        log.info("dump : {}", disposalsRepository.getCountByTodayDisposed());
     }
 
     @Test
     @Transactional
     public void 금일_폐기_금액() {
-        System.out.println(disposalsRepository.getSumByTodayDisposedPrice());
+        log.info("dump : {}",disposalsRepository.getSumByTodayDisposedPrice());
     }
 
     @Test
     @Transactional
     public void 금일_폐기확인필요_개수() {
-        System.out.println(disposalsRepository.getCountNeedToConfirmByStoreId(3L));
+        log.info("dump : {}",disposalsRepository.getCountNeedToConfirmByStoreId(3L));
     }
 
     @Test
@@ -323,7 +322,7 @@ public class DisposalsRepositoryTest {
                 .storeId(1L)
                 .sortType(null).build();
         List<StoreDisposalListVO> disposals = disposalsRepository.getStoreDisposals(filterDTO);
-        System.out.println(disposals);
+        log.info("dump : {}",disposals);
         Assertions.assertTrue(disposals.size() >= 0);
     }
 

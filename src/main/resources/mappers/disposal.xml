@@ -422,7 +422,7 @@
         ON d.order_detail_id = od.order_detail_id
         JOIN orders o
         ON od.order_id = o.order_id
-        WHERE d.disposal_status IN ('승인', '거절', '완료')
+        WHERE d.disposal_status IN ('승인', '완료')
         AND d.disposal_app_at >= CURDATE()
         AND d.disposal_app_at &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
 
