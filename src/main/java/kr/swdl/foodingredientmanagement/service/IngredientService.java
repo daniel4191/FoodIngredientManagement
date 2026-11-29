@@ -139,6 +139,8 @@ public class IngredientService {
                 .expirationPeriod(d.getExpirationPeriod())
                 .consumptionPeriod(d.getConsumptionPeriod())
                 .summerConsumptionPeriod(d.getSummerConsumptionPeriod())
+                .usableFlag(d.getUsableFlag())
+                .registAt(d.getRegistAt() == null ? null : d.getRegistAt().toLocalDateTime())
                 .build();
     }
 }

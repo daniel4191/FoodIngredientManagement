@@ -313,6 +313,8 @@ public class IngredientServiceTest {
         IngredientDetailResponseDTO detail = ingredientService.getIngredientDetail(3L);
         Assertions.assertNotNull(detail);
         Assertions.assertEquals("양파", detail.getIngredientName());
+        Assertions.assertEquals("Y", detail.getUsableFlag());
+        Assertions.assertNotNull(detail.getRegistAt());
     }
 
     @Test

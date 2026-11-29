@@ -3,6 +3,8 @@ package kr.swdl.foodingredientmanagement.dto;
 import lombok.Builder;
 import lombok.Data;
 
+import java.time.LocalDateTime;
+
 /**
  * Please explain the class!!
  *
@@ -32,5 +34,9 @@ public class IngredientDetailResponseDTO {
     private int expirationPeriod;          // 유통기한(일)
     private int consumptionPeriod;         // 소비기한(일)
     private Integer summerConsumptionPeriod; // 여름 소비기한(일)
+
+    // 기타 정보
+    private String usableFlag;          // 사용가능여부 (Y / N)
+    private LocalDateTime registAt;     // 등록/수정 일시
 }
 

@@ -22,14 +22,20 @@
             });
     }
 
-    // 값이 없으면 '-'
     function show(value) {
         return (value === null || value === undefined || value === '') ? '-' : value;
     }
 
-    // 숫자 + 단위 (값이 없으면 '-')
-    function days(value) {
-        return (value === null || value === undefined) ? '-' : value + '일';
+    // "Y" → 사용, "N" → 미사용
+    function usable(flag) {
+        if (flag === 'Y') return '사용';
+        if (flag === 'N') return '미사용';
+        return '-';
+    }
+
+// "2026-11-15T10:50:00" → "2026-11-15 10:50"
+    function formatDateTime(value) {
+        return value ? value.replace('T', ' ').substring(0, 16) : '-';
     }
 
     function item(label, value) {
@@ -39,7 +45,7 @@
 
     function section(heading, items) {
         return '<section class="bg-light rounded p-3 mb-3">'
-            + '<h6 class="fw-bold mb-3">' + heading + '</h6>'
+            + (heading ? '<h6 class="fw-bold mb-3">' + heading + '</h6>' : '')
             + '<div class="row">' + items + '</div>'
             + '</section>';
     }
@@ -64,10 +70,13 @@
                 + item('소비기한', method + ' 후 + ' + d.consumptionPeriod + '일')
                 + item('여름 소비기한', d.summerConsumptionPeriod == null
                     ? '-'
-                    : method + ' 후 + ' + d.summerConsumptionPeriod + '일'));
+                    : method + ' 후 + ' + d.summerConsumptionPeriod + '일'))
+
+            + section('',
+                item('사용가능여부', usable(d.usableFlag))
+                + item('등록/수정 일시', formatDateTime(d.registAt)));
     }
 
-    // 상세 버튼 (검색/페이지 이동으로 목록이 다시 그려져도 동작하도록 document에 등록)
     document.addEventListener('click', function (event) {
         var btn = event.target.closest('.btn-detail');
         if (!btn) return;
