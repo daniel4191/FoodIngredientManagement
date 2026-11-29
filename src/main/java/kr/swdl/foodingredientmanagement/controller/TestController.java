@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class TestController {
 
-    @GetMapping("/hqDisposalList")
+    @GetMapping("/test/hqDisposalList")
     public String hq(){
         return "disposal/hqDisposalList";
     }
@@ -26,12 +26,12 @@ public class TestController {
         return "ingredient/ingredientList";
     }
 
-    @GetMapping("/storeInventoryList")
+    @GetMapping("/test/storeInventoryList")
     public String storeInventoryList(){
         return "inventory/storeInventoryList";
     }
 
-    @GetMapping("/hqInventoryList")
+    @GetMapping("/test/hqInventoryList")
     public String hqInventoryList(){
         return "inventory/hqInventoryList";
     }
@@ -41,10 +41,10 @@ public class TestController {
         return "order/hqOrderDetail";
     }
 
-    @GetMapping("/hqOrderList")
-    public String hqOrderList(){
-        return "order/hqOrderList";
-    }
+//    @GetMapping("/hqOrderList")
+//    public String hqOrderList(){
+//        return "order/hqOrderList";
+//    }
 
     @GetMapping("/storeOrderDetail")
     public String storeOrderDSetail(){

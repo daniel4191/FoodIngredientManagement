@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
@@ -25,22 +25,21 @@
           <!-- 검색 조건: 화면 구성만 제공하며 데이터는 예시 값 -->
           <section class="card hq-card p-3 mb-3">
             <div class="row g-3 align-items-center">
-              <div class="col-md-2">
-                <div class="d-flex align-items-center gap-2">
-                  <label class="form-label mb-0 text-nowrap" for="ingredient">식재료명</label>
-                  <select class="form-select" id="ingredient" name="ingredient">
-                    <option value="">전체</option>
-                    <option>식빵</option>
-                    <option>브리오슈</option>
-                    <option>기타 토스트용 빵</option>
-                    <option>계란</option>
-                  </select>
-                </div>
-              </div>
               <div class="col-md-3">
                 <div class="d-flex align-items-center gap-2">
                   <label class="form-label mb-0 text-nowrap" for="storeName">직영점명</label>
-                  <input class="form-control" id="storeName" name="storeName" type="text" placeholder="직영점명을 입력하세요"/>
+                  <input class="form-control" id="storeName" name="storeName" type="text"
+                         placeholder="직영점명을 입력하세요"
+                         th:value="${filter != null ? filter.storeName : null}"/>
+                </div>
+              </div>
+
+              <div class="col-md-2">
+                <div class="d-flex align-items-center gap-2">
+                  <label class="form-label mb-0 text-nowrap" for="ingredientName">식재료명</label>
+                  <input class="form-control" id="ingredientName" name="ingredientName" type="text"
+                         placeholder="식재료명을 입력하세요"
+                         th:value="${filter != null ? filter.ingredientName : null}"/>
                 </div>
               </div>
 
@@ -61,7 +60,7 @@
                 </div>
               </div>
               <div class="col-md-2 d-flex gap-2 justify-content-md-end">
-                <button class="btn btn-primary px-4" type="submit">검색</button>
+                <button class="btn btn-primary px-4" id="searchBtn" type="button">검색</button>
               </div>
             </div>
           </section>
@@ -106,371 +105,73 @@
                   </th>
                 </tr>
                 </thead>
-                <tbody>
-                <tr>
-                  <td>
-                    1
-                  </td>
-                  <td>
-                    강남점
-                  </td>
-                  <td>
-                    양배추
-                  </td>
-                  <td>
-                    냉장
-                  </td>
-                  <td>
-                    3 통
-                  </td>
-                  <td>
-                    2026-11-01
-                  </td>
-                  <td>
-                    2026-11-08
-                  </td>
-                  <td>
-                    김담당
-                  </td>
-                  <td>
-                    <a class="btn btn-outline-primary btn-sm" href="hqInventoryDetail.html" th:href="@{/inventory/detail/101}">
-                      상세 보기
-                    </a>
-                  </td>
-                  <td>
-                    <a class="btn btn-outline-secondary btn-sm" href="#" th:href="@{/inventory/disposal-request/101}">
-                      폐기 등록
-                    </a>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    2
-                  </td>
-                  <td>
-                    강남점
-                  </td>
-                  <td>
-                    양배추
-                  </td>
-                  <td>
-                    냉장
-                  </td>
-                  <td>
-                    1 통
-                  </td>
-                  <td>
-                    2026-10-31
-                  </td>
-                  <td>
-                    2026-11-07
-                  </td>
-                  <td>
-                    이담당
-                  </td>
-                  <td>
-                    <a class="btn btn-outline-primary btn-sm" href="hqInventoryDetail.html" th:href="@{/inventory/detail/101}">
-                      상세 보기
-                    </a>
-                  </td>
-                  <td>
-                    <a class="btn btn-outline-secondary btn-sm" href="#" th:href="@{/inventory/disposal-request/101}">
-                      폐기 등록
-                    </a>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    3
-                  </td>
-                  <td>
-                    강남점
-                  </td>
-                  <td>
-                    계란
-                  </td>
-                  <td>
-                    냉장
-                  </td>
-                  <td>
-                    3 판
-                  </td>
-                  <td>
-                    2026-11-02
-                  </td>
-                  <td>
-                    2026-11-12
-                  </td>
-                  <td>
-                    김담당
-                  </td>
-                  <td>
-                    <a class="btn btn-outline-primary btn-sm" href="hqInventoryDetail.html" th:href="@{/inventory/detail/101}">
-                      상세 보기
-                    </a>
-                  </td>
-                  <td>
-                    <a class="btn btn-outline-secondary btn-sm" href="#" th:href="@{/inventory/disposal-request/101}">
-                      폐기 등록
-                    </a>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    4
-                  </td>
-                  <td>
-                    강남점
-                  </td>
-                  <td>
-                    브리오슈
-                  </td>
-                  <td>
-                    실온
-                  </td>
-                  <td>
-                    4 봉
-                  </td>
-                  <td>
-                    2026-11-05
-                  </td>
-                  <td>
-                    2026-11-09
-                  </td>
-                  <td>
-                    이담당
-                  </td>
-                  <td>
-                    <a class="btn btn-outline-primary btn-sm" href="hqInventoryDetail.html" th:href="@{/inventory/detail/101}">
-                      상세 보기
-                    </a>
-                  </td>
-                  <td>
-                    <a class="btn btn-outline-secondary btn-sm" href="#" th:href="@{/inventory/disposal-request/101}">
-                      폐기 등록
-                    </a>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    5
-                  </td>
-                  <td>
-                    신촌점
-                  </td>
-                  <td>
-                    계란
-                  </td>
-                  <td>
-                    냉장
-                  </td>
-                  <td>
-                    2 판
-                  </td>
-                  <td>
-                    2026-11-01
-                  </td>
-                  <td>
-                    2026-11-15
-                  </td>
-                  <td>
-                    정담당
-                  </td>
-                  <td>
-                    <a class="btn btn-outline-primary btn-sm" href="hqInventoryDetail.html" th:href="@{/inventory/detail/101}">
-                      상세 보기
-                    </a>
-                  </td>
-                  <td>
-                    <a class="btn btn-outline-secondary btn-sm" href="#" th:href="@{/inventory/disposal-request/101}">
-                      폐기 등록
-                    </a>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    6
-                  </td>
-                  <td>
-                    신촌점
-                  </td>
-                  <td>
-                    식빵
-                  </td>
-                  <td>
-                    냉동
-                  </td>
-                  <td>
-                    3 박스
-                  </td>
-                  <td>
-                    2026-10-25
-                  </td>
-                  <td>
-                    2026-12-25
-                  </td>
-                  <td>
-                    정담당
-                  </td>
-                  <td>
-                    <a class="btn btn-outline-primary btn-sm" href="hqInventoryDetail.html" th:href="@{/inventory/detail/101}">
-                      상세 보기
-                    </a>
-                  </td>
-                  <td>
-                    <a class="btn btn-outline-secondary btn-sm" href="#" th:href="@{/inventory/disposal-request/101}">
-                      폐기 등록
-                    </a>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    7
-                  </td>
-                  <td>
-                    잠실점
-                  </td>
-                  <td>
-                    양배추
-                  </td>
-                  <td>
-                    냉장
-                  </td>
-                  <td>
-                    4 통
-                  </td>
-                  <td>
-                    2026-11-04
-                  </td>
-                  <td>
-                    2026-11-11
-                  </td>
-                  <td>
-                    최담당
-                  </td>
-                  <td>
-                    <a class="btn btn-outline-primary btn-sm" href="hqInventoryDetail.html" th:href="@{/inventory/detail/101}">
-                      상세 보기
-                    </a>
-                  </td>
-                  <td>
-                    <a class="btn btn-outline-secondary btn-sm" href="#" th:href="@{/inventory/disposal-request/101}">
-                      폐기 등록
-                    </a>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    8
-                  </td>
-                  <td>
-                    잠실점
-                  </td>
-                  <td>
-                    기타 토스트용 빵
-                  </td>
-                  <td>
-                    실온
-                  </td>
-                  <td>
-                    6 봉
-                  </td>
-                  <td>
-                    2026-11-05
-                  </td>
-                  <td>
-                    2026-11-08
-                  </td>
-                  <td>
-                    최담당
-                  </td>
-                  <td>
-                    <a class="btn btn-outline-primary btn-sm" href="hqInventoryDetail.html" th:href="@{/inventory/detail/101}">
-                      상세 보기
-                    </a>
-                  </td>
-                  <td>
-                    <a class="btn btn-outline-secondary btn-sm" href="#" th:href="@{/inventory/disposal-request/101}">
-                      폐기 등록
-                    </a>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    9
-                  </td>
-                  <td>
-                    홍대점
-                  </td>
-                  <td>
-                    식빵
-                  </td>
-                  <td>
-                    실온
-                  </td>
-                  <td>
-                    5 봉
-                  </td>
-                  <td>
-                    2026-11-03
-                  </td>
-                  <td>
-                    2026-11-06
-                  </td>
-                  <td>
-                    박담당
-                  </td>
-                  <td>
-                    <a class="btn btn-outline-primary btn-sm" href="hqInventoryDetail.html" th:href="@{/inventory/detail/101}">
-                      상세 보기
-                    </a>
-                  </td>
-                  <td>
-                    <a class="btn btn-outline-secondary btn-sm" href="#" th:href="@{/inventory/disposal-request/101}">
-                      폐기 등록
-                    </a>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    10
-                  </td>
-                  <td>
-                    홍대점
-                  </td>
-                  <td>
-                    브리오슈
-                  </td>
-                  <td>
-                    냉동
-                  </td>
-                  <td>
-                    2 박스
-                  </td>
-                  <td>
-                    2026-10-28
-                  </td>
-                  <td>
-                    2026-12-28
-                  </td>
-                  <td>
-                    박담당
-                  </td>
-                  <td>
-                    <a class="btn btn-outline-primary btn-sm" href="hqInventoryDetail.html" th:href="@{/inventory/detail/101}">
-                      상세 보기
-                    </a>
-                  </td>
-                  <td>
-                    <a class="btn btn-outline-secondary btn-sm" href="#" th:href="@{/inventory/disposal-request/101}">
-                      폐기 등록
-                    </a>
-                  </td>
-                </tr>
 
+                <tbody id="inventoryTableBody">
+                <tr th:each="item, stat : ${list.list}">
+                  <td th:text="${list.startRow + stat.index}">1</td>
+                  <td th:text="${item.storeName}">강남직영점</td>
+                  <td th:text="${item.ingredientName}">계란</td>
+                  <td th:text="${item.storageType}">냉장</td>
+                  <td th:text="|${item.currentQuantity} ${item.orderUnit}|">0</td>
+                  <td th:text="${item.storeAt != null ? #temporals.format(item.storeAt, 'yyyy-MM-dd HH:mm') : '-'}">2026-11-15</td>
+                  <td th:text="${item.consumptionAt != null ? #temporals.format(item.consumptionAt, 'yyyy-MM-dd HH:mm') : '-'}">2026-11-09</td>
+                  <td th:text="${item.userName ?: '-'}">-</td>
+                  <td>
+                    <button type="button" class="btn btn-outline-primary btn-sm btn-detail"
+                            th:data-store-id="${item.storeId}"
+                            th:data-ingredient-id="${item.ingredientId}"
+                            th:data-order-detail-id="${item.orderDetailId}">상세 보기</button>
+                  </td>
+                  <td><a class="btn btn-outline-secondary btn-sm" href="#">폐기 등록</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(list.list)}">
+                  <td colspan="10" class="text-center text-secondary py-4">조회된 재고가 없습니다.</td>
+                </tr>
                 </tbody>
+
               </table>
             </div>
+
+            <!-- 페이지네이션 -->
+            <div class="mt-3"
+                 th:with="blockSize=5,
+              startPage=${((list.pageNum - 1) / blockSize) * blockSize + 1},
+              endPage=${startPage + blockSize - 1 > list.pages ? list.pages : startPage + blockSize - 1}">
+              <nav aria-label="재고 목록 페이지">
+                <ul class="pagination pagination-sm mb-0 justify-content-center">
+                  <!-- 이전 블록 -->
+                  <li class="page-item" th:classappend="${startPage <= 1 ? 'disabled' : ''}">
+                    <button id="prevPageBtn" type="button" class="page-link"
+                            th:data-page="${startPage - blockSize}"
+                            th:disabled="${startPage <= 1}">이전</button>
+                  </li>
+                  <!-- 숫자 버튼 5개 -->
+                  <li class="page-item"
+                      th:each="index : ${#numbers.sequence(1, 5)}"
+                      th:with="pageNumber=${startPage + index - 1}"
+                      th:hidden="${pageNumber > list.pages}"
+                      th:classappend="${pageNumber == list.pageNum ? 'active' : ''}">
+                    <button type="button" class="page-link page-number-btn"
+                            th:data-page="${pageNumber}"
+                            th:text="${pageNumber}">1</button>
+                  </li>
+                  <!-- 다음 블록 -->
+                  <li class="page-item" th:classappend="${endPage >= list.pages ? 'disabled' : ''}">
+                    <button id="nextPageBtn" type="button" class="page-link"
+                            th:data-page="${endPage + 1}"
+                            th:disabled="${endPage >= list.pages}">다음</button>
+                  </li>
+                </ul>
+              </nav>
+            </div>
+            <p id="inventoryListFooter" class="text-center small text-secondary mt-2 mb-0"
+               th:text="${list.total == 0 ? '총 0건' : list.startRow + '–' + list.endRow + ' / 총 ' + list.total + '건'}">총 0건</p>
+
+
+
+
+
+
           </section>
         </div>
       </main>
@@ -497,6 +198,7 @@
     </div>
     <div class="modal-backdrop show d-none" id="hqInventoryDetailBackdrop"></div>
     <script src="/js/hqInventoryDetail.js" defer></script>
+    <script src="/js/hqInventoryList.js" defer></script>
   </body>
 </html>
 
