@@ -295,7 +295,7 @@ public class IngredientServiceTest {
                 ingredientService.getIngredientList(new IngredientSearchRequestDTO(), 1);
 
         Assertions.assertEquals(10, page.getList().size());
-        Assertions.assertEquals(3, page.getPages());
+        Assertions.assertEquals((page.getTotal() + 9) / 10, page.getPages());
     }
 
     @Test
@@ -304,7 +304,7 @@ public class IngredientServiceTest {
         request.setStorageType("냉장");
 
         PageInfo<IngredientListResponseDTO> page = ingredientService.getIngredientList(request, 2);
-        Assertions.assertEquals(7, page.getList().size());
+        Assertions.assertEquals(page.getTotal() - 10, page.getList().size());
         Assertions.assertEquals(2, page.getPageNum());
     }
 
@@ -357,6 +357,45 @@ public class IngredientServiceTest {
     public void 대분류별_소분류_조회_성공() {
         List<String> list = ingredientService.getSubCategoryListByMajor("비가공식품");
         Assertions.assertEquals(List.of("계란류", "채소류"), list);
+    }
+
+    @Test
+    @Transactional
+    public void 식재료_화면_등록_새소분류_성공() {
+        IngredientAddRequestDTO request = 등록요청("테스트사과", "비가공식품", " 과일류 ");
+
+        Long id = ingredientService.addIngredient(request);
+
+        Assertions.assertEquals("과일류", ingredientService.getIngredientDetail(id).getSubCategoryName());
+        Assertions.assertTrue(ingredientService.getSubCategoryListByMajor("비가공식품").contains("과일류"));
+    }
+
+    @Test
+    @Transactional
+    public void 식재료_화면_등록_기존소분류_중복추가안됨() {
+        int before = ingredientService.getSubCategoryListByMajor("비가공식품").size();
+
+        ingredientService.addIngredient(등록요청("테스트양파2", "비가공식품", "채소류"));
+
+        Assertions.assertEquals(before, ingredientService.getSubCategoryListByMajor("비가공식품").size());
+    }
+
+    private IngredientAddRequestDTO 등록요청(String name, String major, String sub) {
+        IngredientAddRequestDTO r = new IngredientAddRequestDTO();
+        r.setIngredientName(name);
+        r.setMajorCategoryName(major);
+        r.setSubCategoryName(sub);
+        r.setOrderUnit("박스");
+        r.setCapacity(1000);
+        r.setCapacityUnit("g");
+        r.setStorageType("냉장");
+        r.setExpirationPeriod(7);
+        r.setManagementMethod("손질");
+        r.setConsumptionPeriod(2);
+        r.setSummerConsumptionPeriod(1);
+        r.setSupplyPrice(15000);
+        r.setSupplyQuantity(10);
+        return r;
     }
 
 

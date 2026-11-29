@@ -42,11 +42,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 </select>
             </div>
             <div class="col-md-6">
-                <label for="regSubCategory" class="form-label fw-semibold">식재료 소분류</label>
-                <select class="form-select" id="regSubCategory" name="subCategoryName" required disabled>
-                    <option value="">대분류를 먼저 선택하세요</option>
-                </select>
-            </div>
+    <label for="regSubCategory" class="form-label fw-semibold">식재료 소분류</label>
+    <select class="form-select" id="regSubCategory" name="subCategoryName" required disabled>
+        <option value="">대분류를 먼저 선택하세요</option>
+    </select>
+    <input type="text" class="form-control mt-2 d-none" id="regSubCategoryDirect"
+           placeholder="새 소분류를 입력하세요 (예: 과일류)" maxlength="50">
+</div>
             <div class="col-md-6">
                 <label for="regOrderUnit" class="form-label fw-semibold">입고 단위</label>
                 <input type="text" class="form-control" id="regOrderUnit" name="orderUnit"
@@ -149,14 +151,23 @@ document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("ingredientRegisterForm");
     const majorCategory = document.getElementById("regMajorCategory");
     const subCategory = document.getElementById("regSubCategory");
+    const subCategoryDirect = document.getElementById("regSubCategoryDirect");
+    const DIRECT = "__direct__";
 
-// 소분류 select 초기화
+    function toggleDirectInput(show) {
+        subCategoryDirect.classList.toggle("d-none", !show);
+        subCategoryDirect.required = show;
+        if (!show) subCategoryDirect.value = "";
+    }
+
     function resetSubCategory(message) {
         subCategory.replaceChildren(new Option(message, ""));
         subCategory.disabled = true;
+        toggleDirectInput(false);
     }
 
-// 등록 모달 열기 (HTML의 onclick="openIngredientRegisterModal()")
+
+//
     window.openIngredientRegisterModal = function () {
         form.reset();
         resetSubCategory("대분류를 먼저 선택하세요");
@@ -178,10 +189,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
             resetSubCategory("소분류 선택");
             names.forEach(name => subCategory.add(new Option(name, name)));
+            subCategory.add(new Option("직접 입력", DIRECT));
             subCategory.disabled = false;
         } catch (error) {
             alert(error.message);
         }
+    });
+
+    subCategory.addEventListener("change", function () {
+        toggleDirectInput(subCategory.value === DIRECT);
     });
 
 // 식재료 등록
@@ -190,6 +206,10 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!form.reportValidity()) return;
 
         const data = Object.fromEntries(new FormData(form).entries());
+
+        if (data.subCategoryName === DIRECT) {
+            data.subCategoryName = subCategoryDirect.value.trim();
+        }
 
         ["capacity", "expirationPeriod", "consumptionPeriod", "summerConsumptionPeriod", "supplyPrice", "supplyQuantity"]
             .forEach(key => data[key] = Number(data[key]));
@@ -204,7 +224,7 @@ document.addEventListener("DOMContentLoaded", function () {
             alert("식재료가 등록되었습니다.");
             bootstrap.Modal.getInstance(modalElement).hide();
 
-            // 목록 새로고침 (ingredientList.js의 함수, 현재 검색 조건 유지 + 1페이지)
+           
             if (typeof loadIngredientList === "function") {
                 loadIngredientList(1);
             }

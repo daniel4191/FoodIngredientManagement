@@ -7,6 +7,7 @@ import kr.swdl.foodingredientmanagement.repository.IngredientCategoryRepository;
 import kr.swdl.foodingredientmanagement.repository.IngredientRepository;
 import kr.swdl.foodingredientmanagement.exception.CreateFailedException;
 import kr.swdl.foodingredientmanagement.exception.ErrorDomain;
+import kr.swdl.foodingredientmanagement.repository.entitiy.IngredientCategories;
 import kr.swdl.foodingredientmanagement.repository.vo.IngredientListVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -153,10 +154,29 @@ public class IngredientService {
 
     // 식재료 등록 (화면용)
     public Long addIngredient(IngredientAddRequestDTO request) {
+
+        String major = request.getMajorCategoryName();
+        String sub = request.getSubCategoryName() == null ? null : request.getSubCategoryName().trim();
+
+        if (sub == null || sub.isEmpty()) {
+            throw new IllegalArgumentException("소분류는 필수");
+        }
+
+        if (major == null || major.isBlank()) {
+            throw new IllegalArgumentException("대분류는 필수");
+        }
+
+        if (!ingredientCategoryRepository.getSubCategoryNameByMajorCategoryName(major).contains(sub)) {
+            ingredientCategoryRepository.save(IngredientCategories.builder()
+                    .majorCategoryName(major)
+                    .subCategoryName(sub)
+                    .build());
+        }
+
         IngredientInsertDTO insert = IngredientInsertDTO.builder()
                 .ingredientName(request.getIngredientName())
-                .majorCategoryName(request.getMajorCategoryName())
-                .subCategoryName(request.getSubCategoryName())
+                .majorCategoryName(major)
+                .subCategoryName(sub)
                 .orderUnit(request.getOrderUnit())
                 .capacity(request.getCapacity())
                 .capacityUnit(request.getCapacityUnit())
