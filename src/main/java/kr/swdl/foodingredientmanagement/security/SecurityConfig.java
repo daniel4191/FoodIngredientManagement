@@ -34,7 +34,7 @@ public class SecurityConfig {
                 form.loginPage("/loginView")
                         .failureUrl("/loginView?error=true")
                         .loginProcessingUrl("/login")
-                        .usernameParameter("id")
+                        .usernameParameter("email")
                         .passwordParameter("password")
                         .defaultSuccessUrl("/",true)
                         .permitAll()

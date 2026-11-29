@@ -1,4 +1,4 @@
-package kr.swdl.foodingredientmanagement.security.uitl;
+package kr.swdl.foodingredientmanagement.security.util;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
