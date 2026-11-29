@@ -23,7 +23,7 @@ public class InventoryController {
     private final InventoryService inventoryService;
 
     // 본사 재고 목록 화면
-    @GetMapping("/hqInventoryList")
+    @GetMapping("/hq/inventory")
     public String hqInventoryList(Model model,
                                   @ModelAttribute("filter") HQInventorySearchRequestDTO filter,
                                   @RequestParam(defaultValue = "1") int page) {
@@ -32,7 +32,7 @@ public class InventoryController {
     }
 
     // 직영점 재고 목록 화면
-    @GetMapping("/storeInventoryList")
+    @GetMapping("/store/inventory")
     public String storeInventoryList(Model model,
                                      @ModelAttribute("filter") StoreInventorySearchRequestDTO filter,
                                      @RequestParam(defaultValue = "1") int page) {
