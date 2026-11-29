@@ -1,3 +1,4 @@
+const storeDisposalUrl = "/api/v1";
 // 검색 조건
 const ingredientName = document.querySelector("#ingredientName");
 const disposalStatus = document.querySelector("#status");
@@ -400,7 +401,7 @@ const getEventHandling = function (page) {
     // GET 요청 파라미터 생성
     const params = new URLSearchParams(queryMap);
 
-    fetch("/api/storeDisposalList?" + params.toString(), {
+    fetch(storeDisposalUrl + "/store/disposalList?" + params.toString(), {
         method: "GET",
     })
         .then((response) => {
@@ -538,3 +539,34 @@ pageSize.addEventListener("change", () => {
 sortType.addEventListener("change", () => {
     getEventHandling(1);
 });
+
+
+/**
+ * 확인 필요한 폐기 건수 비동기 조회 및 카드 갱신
+ */
+const updateDisposalCard = function () {
+
+    const needToUpdateAppInfoCount =
+        document.querySelector("#needToUpdateAppInfoCount");
+
+    fetch(storeDisposalUrl + "/store/needToUpdateAppInfoCount", {
+        method: "GET"
+    })
+        .then(response => {
+
+            if (!response.ok) {
+                throw new Error("서버 요청 실패: " + response.status);
+            }
+
+            return response.json();
+        })
+        .then(data => {
+
+            // 확인 필요한 폐기 건수 갱신
+            needToUpdateAppInfoCount.textContent =
+                `${formatNumber(data)}건`;
+        })
+        .catch(error => {
+            console.error("폐기 카드 갱신 실패:", error);
+        });
+};

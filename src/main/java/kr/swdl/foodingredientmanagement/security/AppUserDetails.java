@@ -44,4 +44,11 @@ public class AppUserDetails implements UserDetails {
     public String getUserName() {
         return users.getUserName();
     }
+
+    // 권한
+    public String getUserRole() { return users.getRole();}
+
+    // 이메일
+    public String getUserEmail() { return users.getEmail();}
+
 }

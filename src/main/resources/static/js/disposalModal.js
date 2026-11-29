@@ -2,6 +2,11 @@
  * ==================== 전역 변수 ====================
  */
 
+
+let disposalDataChanged = false;
+
+const disposalModalurl = "/api/v1";
+
 /**
  * 현재 조회 중인 폐기 상세 정보
  *
@@ -55,7 +60,7 @@ document.addEventListener("click", function (event) {
     // 현재 상세 조회 요청 순서 저장
     const requestSequence = ++disposalRequestSequence;
 
-    fetch(`/api/disposal/${disposalId}`, {
+    fetch(disposalModalurl + "/disposal/" + disposalId, {
         method: 'GET'
     })
         .then(function (response) {
@@ -471,7 +476,7 @@ document.addEventListener("click", function (event) {
     console.log("승인 대상 폐기 ID:", disposalId);
     console.log("승인 요청 데이터:", requestData);
 
-    fetch("/api/hq/approve/" + disposalId, {
+    fetch(disposalModalurl + "/hq/approve/" + disposalId, {
         method: "PATCH",
         headers: {
             "Content-Type": "application/json",
@@ -479,6 +484,8 @@ document.addEventListener("click", function (event) {
         body: JSON.stringify(requestData)
     }).then(() => {
         console.log("Send Data : ", requestData);
+        // 데이터 변경 성공
+        disposalDataChanged = true;
         return refreshDisposalModal(disposalId);
     }).catch(error => {
         alert("Fail Approve");
@@ -560,7 +567,7 @@ document.addEventListener("click", function (event) {
     console.log("거절 대상 폐기 ID:", disposalId);
     console.log("거절 요청 데이터:", requestData);
 
-    fetch("/api/hq/approve/" + disposalId, {
+    fetch(disposalModalurl + "/hq/approve/" + disposalId, {
         method: "PATCH",
         headers: {
             "Content-Type": "application/json",
@@ -568,6 +575,8 @@ document.addEventListener("click", function (event) {
         body: JSON.stringify(requestData)
     }).then(() => {
         console.log("Send Data : ", requestData);
+        // 데이터 변경 성공
+        disposalDataChanged = true;
         return refreshDisposalModal(disposalId);
     }).catch(error => {
         alert("Fail Approve");
@@ -605,7 +614,7 @@ document.addEventListener("click", function (event) {
 
     // TODO : 폐기 삭제 REST API 연동
     // 서버 성공 응답 이후 모달 닫기 및 목록 갱신
-    fetch(`/api/store/disposal/` + disposalId, {
+    fetch(disposalModalurl + "/store/disposal/" + disposalId, {
         method: 'DELETE',
     })
         .then(response => {
@@ -616,6 +625,9 @@ document.addEventListener("click", function (event) {
                     `폐기 상세 조회 실패: ${response.status}`
                 );
             }
+
+            // 데이터 변경 성공
+            disposalDataChanged = true;
 
             bootstrap.Modal.getInstance(
                 document.querySelector('#disposalDetailModal')
@@ -902,7 +914,7 @@ document.addEventListener("click", function (event) {
     // 서버에서 받을 MultipartFile 파라미터명
     formData.append('disposalImg', file);
 
-    fetch("/api/store/disposalApproveInfo/" + disposalId, {
+    fetch(disposalModalurl + "/store/disposalApproveInfo/" + disposalId, {
         method: "PATCH",
         body: formData
     })
@@ -915,6 +927,9 @@ document.addEventListener("click", function (event) {
                     `폐기 확인 등록 실패: ${response.status}`
                 );
             }
+
+            // 데이터 변경 성공
+            disposalDataChanged = true;
 
             // 폐기 상세 정보 갱신
             return refreshDisposalModal(disposalId);
@@ -1333,6 +1348,23 @@ document.addEventListener("hidden.bs.modal", function (event) {
 
     // 모달 입력 정보 및 이미지 미리보기 초기화
     resetDisposalModal();
+
+    // 플래그 확인
+    if (disposalDataChanged) {
+
+        // 플래그 초기화
+        disposalDataChanged = false;
+
+        // 폐기 목록 새로고침
+        const searchButton =
+            document.querySelector("#disposalSearchBtn");
+
+        updateDisposalCard();
+
+        if (searchButton) {
+            searchButton.click();
+        }
+    }
 });
 
 
@@ -1566,7 +1598,7 @@ function refreshDisposalModal(disposalId) {
 
     const requestSequence = ++disposalRequestSequence;
 
-    return fetch(`/api/disposal/${disposalId}`, {
+    return fetch(disposalModalurl + "/disposal/" + disposalId, {
         method: 'GET',
     })
         .then(response => {

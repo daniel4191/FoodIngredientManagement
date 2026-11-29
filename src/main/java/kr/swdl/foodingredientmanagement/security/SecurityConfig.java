@@ -1,6 +1,5 @@
-package kr.swdl.foodingredientmanagement.config;
+package kr.swdl.foodingredientmanagement.security;
 
-import kr.swdl.foodingredientmanagement.security.AppAccessDeniedHandler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,14 +22,12 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/loginView",
                                 "/css/**",
-                                "/js/**",
-                                "/vendor/**",
-                                "/images/**"
+                                "/js/**"
                         ).permitAll()
                         .requestMatchers("/join").hasRole("HQ_ADMIN")
                         .requestMatchers("/hq/admin/**").hasRole("HQ_ADMIN")
-                        .requestMatchers("/hq/**").hasAnyRole("HQ", "HQ_ADMIN")
-                        .requestMatchers("/store/**").hasAnyRole("HQ", "HQ_ADMIN","STORE")
+                        .requestMatchers("/hq/**", "/api/*/hq/**").hasAnyRole("HQ")
+                        .requestMatchers("/store/**", "/api/*/store/**").hasAnyRole("STORE")
                         .anyRequest().authenticated()
         );
         http.formLogin(form ->

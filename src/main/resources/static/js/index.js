@@ -1,4 +1,4 @@
-const statisticsUrl = document.body.dataset.statisticsUrl;
+const statisticsUrl =  '/api/v1';;
 
 const costStore = document.querySelector('#costStore');
 const typeStore = document.querySelector('#typeStore');
@@ -134,7 +134,7 @@ costStore.addEventListener('change', () => {
 
     fetchStatistics(
 
-        `${statisticsUrl}/stores/${storeId}/ingredient-costs`,
+        `${statisticsUrl}/ingredientDisposalCosts/${storeId}`,
 
         storeIngredientPriceRows,
 
@@ -161,7 +161,7 @@ typeStore.addEventListener('change', () => {
 
     fetchStatistics(
 
-        `${statisticsUrl}/stores/${storeId}/type-rates`,
+        `${statisticsUrl}/disposalTypeRates/${storeId}`,
 
         storeTypeRows,
 
@@ -226,7 +226,7 @@ ingredientStore.addEventListener('change', () => {
 
     fetchStatistics(
 
-        `${statisticsUrl}/stores/${storeId}/ingredient-quantity-rates`,
+        `${statisticsUrl}/ingredientDisposalQuantityRates/${storeId}`,
 
         storeIngredientQuantityRows,
 
@@ -261,7 +261,7 @@ ingredientCountStore.addEventListener('change', () => {
 
     fetchStatistics(
 
-        `${statisticsUrl}/stores/${storeId}/ingredient-count-rates`,
+        `${statisticsUrl}/ingredientDisposalCountRates/${storeId}`,
 
         storeIngredientCountRows,
 

@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -107,7 +108,8 @@ public class DisposalService {
         return new PageInfo<>(disposalsRepository.getHqDisposals(filterDTO)).convert(this::toHqDisposalListDTO);
     }
 
-    public PageInfo<StoreDisposalListDTO> getStoreDisposals(StoreDisposalSerachFilterDTO filterDTO, int page, int size) {
+    public PageInfo<StoreDisposalListDTO> getStoreDisposals(StoreDisposalSerachFilterDTO filterDTO, Long storeId, int page, int size) {
+        filterDTO.setStoreId(storeId);
         PageHelper.startPage(page, size);
         return new PageInfo<>(disposalsRepository.getStoreDisposals(filterDTO)).convert(this::toStoreDisposalListDTO);
     }
@@ -133,16 +135,28 @@ public class DisposalService {
     }
 
     @Transactional
-    public void updateDisposalAppInfo(Long checkUserId, Long disposalId, DisposalAppInfoDTO disposalAppInfoDTO) {
+    public void updateDisposalAppInfo(Long storeUserId, Long disposalId, DisposalAppInfoDTO disposalAppInfoDTO) {
         DisposalAppInfos disposalAppInfo = disposalAppInfosRepository.findByDisposalId(disposalId).orElseThrow(() ->
                 new NotFoundException(ErrorDomain.DISPOSAL_APP_INFO)
         );
-        disposalAppInfo.setCheckUserId(checkUserId);
+        disposalAppInfo.setCheckUserId(storeUserId);
         disposalAppInfo.setCheckAt(new Timestamp(System.currentTimeMillis()));
         disposalAppInfo.setDisposalImg(imageHandler.saveImage(disposalAppInfoDTO.getDisposalImg()));
         if (1 != disposalsRepository.updateDisposalStatusToCompleted(disposalId)) {
             throw new UpdateFailedException(ErrorDomain.DISPOSAL);
         }
+    }
+
+    public int getCountNeedToUpdateAppInfoByStoreId(Long storeId) {
+        return disposalsRepository.getCountNeedToUpdateAppInfoByStoreId(storeId);
+    }
+
+    public HQDisposalSummaryDTO getHqDisposalSummary(Long userId) {
+        List<Long> storeIds = disposalsRepository.getStoreIdsByHQId(userId);
+        return HQDisposalSummaryDTO.builder()
+                .pendingDisposalCount(disposalsRepository.getCountPendingDisposalsByStoreIds(storeIds))
+                .todayDisposalCount(disposalsRepository.getCountByTodayDisposedByStoreIds(storeIds))
+                .todayDisposalPrice(disposalsRepository.getSumByTodayDisposedPriceByStoreIds(storeIds)).build();
     }
 
     private DisposalVO getDisposalById(Long disposalId) {

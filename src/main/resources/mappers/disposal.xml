@@ -294,48 +294,48 @@
     <select id="getDisposalDetailByDisposalId"
             resultType="kr.swdl.foodingredientmanagement.repository.vo.DisposalDetailVO">
         SELECT
-        d.disposal_id               AS disposalId,
-        d.order_detail_id           AS orderDetailId,
-        d.disposal_unit             AS disposalUnit,
-        d.disposal_status           AS disposalStatus,
+        d.disposal_id AS disposalId,
+        d.order_detail_id AS orderDetailId,
+        d.disposal_unit AS disposalUnit,
+        d.disposal_status AS disposalStatus,
 
         <!-- 폐기 정보 -->
-        s.store_name                AS storeName,
-        i.ingredient_name           AS ingredientName,
-        d.processing_method         AS processingMethod,
-        d.disposal_quantity         AS disposalQuantity,
-        i.order_unit                AS orderUnit,
+        s.store_name AS storeName,
+        i.ingredient_name AS ingredientName,
+        d.processing_method AS processingMethod,
+        d.disposal_quantity AS disposalQuantity,
+        i.order_unit AS orderUnit,
 
         <!-- 폐기 요청 정보 -->
-        d.disposal_req_at           AS disposalReqAt,
-        d.req_user_id               AS reqUserId,
-        ru.user_name                AS reqUserName,
-        ru.role                     AS reqUserRole,
+        d.disposal_req_at AS disposalReqAt,
+        d.req_user_id AS reqUserId,
+        ru.user_name AS reqUserName,
+        ru.role AS reqUserRole,
 
         <!-- 폐기 승인 정보 -->
-        d.disposal_app_at           AS disposalAppAt,
-        dai.app_user_id             AS appUserId,
-        au.user_name                AS appUserName,
-        au.role                     AS appUserRole,
+        d.disposal_app_at AS disposalAppAt,
+        dai.app_user_id AS appUserId,
+        au.user_name AS appUserName,
+        au.role AS appUserRole,
 
         <!-- 폐기 유형 및 사유 -->
-        d.disposal_type             AS disposalType,
-        d.disposal_reason           AS disposalReason,
-        d.disposal_detail_reason    AS disposalDetailReason,
-        d.reject_reason             AS rejectReason,
+        d.disposal_type AS disposalType,
+        d.disposal_reason AS disposalReason,
+        d.disposal_detail_reason AS disposalDetailReason,
+        d.reject_reason AS rejectReason,
 
         <!-- 금액 정보 -->
-        od.supply_price             AS supplyPrice,
+        od.supply_price AS supplyPrice,
         od.supply_price * d.disposal_quantity
         AS disposalPrice,
 
         <!-- 폐기 확인 정보 -->
-        dai.disposal_app_info_id    AS disposalAppInfoId,
-        dai.check_at                AS checkAt,
-        dai.check_user_id           AS checkUserId,
-        cu.user_name                AS checkUserName,
-        cu.role                     AS checkUserRole,
-        dai.disposal_img            AS disposalImg
+        dai.disposal_app_info_id AS disposalAppInfoId,
+        dai.check_at AS checkAt,
+        dai.check_user_id AS checkUserId,
+        cu.user_name AS checkUserName,
+        cu.role AS checkUserRole,
+        dai.disposal_img AS disposalImg
 
         FROM disposals AS d
 
@@ -373,5 +373,103 @@
         SET disposal_status = '완료'
         WHERE disposal_id = #{disposalId}
     </update>
+
+
+    <!-- 직영점 확인해야하는 폐기 개수 -->
+    <select id="getCountNeedToUpdateAppInfoByStoreId">
+        SELECT COUNT(*)
+        FROM disposals d
+                 JOIN order_details od
+                      ON d.order_detail_id = od.order_detail_id
+                 JOIN orders o
+                      ON od.order_id = o.order_id
+        WHERE o.store_id = #{storeId}
+          AND d.disposal_status = '승인'
+    </select>
+
+    <!-- 요청상태의 폐기 -->
+    <select id="getCountPendingDisposalsByStoreIds" resultType="int">
+        SELECT COUNT(*)
+        FROM disposals d
+            JOIN order_details od
+                ON d.order_detail_id = od.order_detail_id
+            JOIN orders o
+                ON od.order_id = o.order_id
+        WHERE d.disposal_status = '요청'
+
+        <choose>
+            <when test="storeIds != null and storeIds.size() > 0">
+                AND o.store_id IN
+                <foreach collection="storeIds"
+                         item="storeId"
+                         open="("
+                         separator=","
+                         close=")">
+                    #{storeId}
+                </foreach>
+            </when>
+            <otherwise>
+                AND 1 = 0
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 담당 직영점의 금일 폐기 처리 건수 -->
+    <select id="getCountByTodayDisposedByStoreIds" resultType="int">
+        SELECT COUNT(*)
+        FROM disposals d
+        JOIN order_details od
+        ON d.order_detail_id = od.order_detail_id
+        JOIN orders o
+        ON od.order_id = o.order_id
+        WHERE d.disposal_status IN ('승인', '거절', '완료')
+        AND d.disposal_app_at >= CURDATE()
+        AND d.disposal_app_at &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+
+        <choose>
+            <when test="storeIds != null and storeIds.size() > 0">
+                AND o.store_id IN
+                <foreach collection="storeIds"
+                         item="storeId"
+                         open="("
+                         separator=","
+                         close=")">
+                    #{storeId}
+                </foreach>
+            </when>
+            <otherwise>
+                AND 1 = 0
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 담당 직영점의 금일 총폐기 금액 -->
+    <select id="getSumByTodayDisposedPriceByStoreIds" resultType="int">
+        SELECT IFNULL(SUM(d.disposal_price), 0)
+        FROM disposals d
+        JOIN order_details od
+        ON d.order_detail_id = od.order_detail_id
+        JOIN orders o
+        ON od.order_id = o.order_id
+        WHERE d.disposal_status IN ('승인', '완료')
+        AND d.disposal_app_at >= CURDATE()
+        AND d.disposal_app_at &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+
+        <choose>
+            <when test="storeIds != null and storeIds.size() > 0">
+                AND o.store_id IN
+                <foreach collection="storeIds"
+                         item="storeId"
+                         open="("
+                         separator=","
+                         close=")">
+                    #{storeId}
+                </foreach>
+            </when>
+            <otherwise>
+                AND 1 = 0
+            </otherwise>
+        </choose>
+    </select>
 
 </mapper>

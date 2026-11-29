@@ -1,4 +1,5 @@
 // 검색 조건
+const hqDisposalurl = "/api/v1";
 const storeName = document.querySelector("#storeName");
 const ingredientName = document.querySelector("#ingredientName");
 const disposalStatus = document.querySelector("#status");
@@ -408,7 +409,7 @@ const getEventHandling = function (page) {
     // GET 요청 파라미터 생성
     const params = new URLSearchParams(queryMap);
 
-    fetch("/api/hqDisposalList?" + params.toString(), {
+    fetch(hqDisposalurl + "/hq/disposalList?" + params.toString(), {
         method: "GET",
     })
         .then((response) => {
@@ -548,3 +549,38 @@ pageSize.addEventListener("change", () => {
 sortType.addEventListener("change", () => {
     getEventHandling(1);
 });
+
+const updateDisposalCard = function () {
+
+    fetch(hqDisposalurl + "/hq/disposalSummary", {
+        method: "GET"
+    })
+        .then(response => {
+
+            if (!response.ok) {
+                throw new Error("서버 요청 실패: " + response.status);
+            }
+
+            return response.json();
+        })
+        .then(data => {
+
+            // 대기 중인 폐기 건수
+            document.querySelector("#pendingDisposalCount")
+                .textContent =
+                `${formatNumber(data.pendingDisposalCount)}건`;
+
+            // 금일 폐기 처리 건수
+            document.querySelector("#todayDisposalCount")
+                .textContent =
+                `${formatNumber(data.todayDisposalCount)}건`;
+
+            // 금일 총폐기 금액
+            document.querySelector("#todayDisposalPrice")
+                .textContent =
+                `${formatNumber(data.todayDisposalPrice)}원`;
+        })
+        .catch(error => {
+            console.error("폐기 카드 갱신 실패:", error);
+        });
+};
