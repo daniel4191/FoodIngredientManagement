@@ -274,11 +274,11 @@
         </where>
         ORDER BY d.disposal_req_at
         <choose>
-            <when test="sortType != null and sortType.trim().equalsIgnoreCase('DESC')">
-                DESC
+            <when test="sortType != null and sortType.trim().equalsIgnoreCase('ASC')">
+                ASC
             </when>
             <otherwise>
-                ASC
+                DESC
             </otherwise>
         </choose>
 
