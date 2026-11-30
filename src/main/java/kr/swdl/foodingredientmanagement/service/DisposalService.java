@@ -34,7 +34,7 @@ public class DisposalService {
                 .findById(disposalDTO.getReqUserId()).orElseThrow();
         String status = "승인";
         if (!reqUser.getRole().equals("HQ")) {
-            status = "대기";
+            status = "요청";
         }
         // 특정 재고 아이디
         OrderDetailVO orderDetailVO = inventoryRepository.findById(orderDetailId);
@@ -99,7 +99,18 @@ public class DisposalService {
         }
     }
 
+    @Transactional
     public void deleteDisposal(Long disposalId) {
+
+        DisposalVO disposalById = disposalsRepository.getDisposalById(disposalId);
+        if (null == disposalById) {
+            throw new NotFoundException(ErrorDomain.DISPOSAL);
+        }
+
+        if (0 == inventoryRepository.updateCurrentQuantityById(disposalById.getOrderDetailId(), disposalById.getDisposalQuantity())) {
+            throw new NotFoundException(ErrorDomain.ORDER_DETAIL);
+        }
+
         disposalsRepository.deleteDisposalById(disposalId);
     }
 
