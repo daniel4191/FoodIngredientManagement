@@ -1,0 +1,475 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE mapper  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kr.swdl.foodingredientmanagement.repository.DisposalsRepository">
+
+    <select id="getDisposals"
+            resultType="kr.swdl.foodingredientmanagement.repository.vo.DisposalVO">
+        SELECT d.disposal_id            AS disposalId,
+               d.disposal_unit          AS disposalUnit,
+               d.disposal_req_at        AS disposalReqAt,
+               d.disposal_app_at        AS disposalAppAt,
+               d.req_user_id            AS reqUserId,
+               d.disposal_status        AS disposalStatus,
+               d.processing_method      AS processingMethod,
+               d.disposal_type          AS disposalType,
+               d.disposal_reason        AS disposalReason,
+               d.disposal_detail_reason AS disposalDetailReason,
+               d.reject_reason          AS rejectReason,
+               d.disposal_quantity      AS disposalQuantity,
+               d.disposal_price         AS disposalPrice,
+               d.order_detail_id        AS orderDetailId
+        FROM disposals d
+    </select>
+
+    <!-- 폐기조회 -->
+    <select id="getDisposalById"
+            resultType="kr.swdl.foodingredientmanagement.repository.vo.DisposalVO">
+        SELECT d.disposal_id            AS disposalId,
+               d.disposal_unit          AS disposalUnit,
+               d.disposal_req_at        AS disposalReqAt,
+               d.disposal_app_at        AS disposalAppAt,
+               d.req_user_id            AS reqUserId,
+               d.disposal_status        AS disposalStatus,
+               d.processing_method      AS processingMethod,
+               d.disposal_type          AS disposalType,
+               d.disposal_reason        AS disposalReason,
+               d.disposal_detail_reason AS disposalDetailReason,
+               d.reject_reason          AS rejectReason,
+               d.disposal_quantity      AS disposalQuantity,
+               d.disposal_price         AS disposalPrice,
+               d.order_detail_id        AS orderDetailId
+        FROM disposals d
+        WHERE d.disposal_id = #{disposalId}
+    </select>
+
+    <!-- 폐기 등록 -->
+    <insert id="addDisposal" parameterType="kr.swdl.foodingredientmanagement.repository.vo.DisposalVO"
+            useGeneratedKeys="true"
+            keyProperty="disposalId"
+            keyColumn="disposal_id">
+        INSERT INTO disposals (disposal_unit,
+                               disposal_req_at,
+                               req_user_id,
+                               disposal_status,
+                               processing_method,
+                               disposal_type,
+                               disposal_reason,
+                               disposal_detail_reason,
+                               disposal_quantity,
+                               disposal_price,
+                               order_detail_id)
+        VALUES (#{disposalUnit},
+                #{disposalReqAt},
+                #{reqUserId},
+                #{disposalStatus},
+                #{processingMethod},
+                #{disposalType},
+                #{disposalReason},
+                #{disposalDetailReason},
+                #{disposalQuantity},
+                #{disposalPrice},
+                #{orderDetailId})
+    </insert>
+
+    <!-- 요청 상태에서만 폐기 유형 및 사유 수정 -->
+    <update id="updateDisposal" parameterType="kr.swdl.foodingredientmanagement.repository.vo.DisposalVO">
+        UPDATE disposals
+        SET disposal_type          = #{disposalType},
+            disposal_reason        = #{disposalReason},
+            disposal_detail_reason = #{disposalDetailReason}
+        WHERE disposal_id = #{disposalId}
+          AND disposal_status = '요청'
+    </update>
+
+    <!-- 요청 상태에서만 승인 또는 거절 -->
+    <update id="approveDisposal" parameterType="kr.swdl.foodingredientmanagement.repository.vo.DisposalVO">
+        UPDATE disposals
+        SET disposal_app_at = #{disposalAppAt},
+            disposal_status = #{disposalStatus},
+            reject_reason   = CASE
+                                  WHEN #{disposalStatus} = '거절' THEN #{rejectReason}
+                                  ELSE NULL
+                END
+        WHERE disposal_id = #{disposalId}
+          AND disposal_status = '요청'
+    </update>
+
+    <!-- 요청 상태에서만 삭제 -->
+    <delete id="deleteDisposalById" parameterType="Long">
+        DELETE
+        FROM disposals
+        WHERE disposal_id = #{disposalId}
+          AND disposal_status = '요청'
+    </delete>
+
+
+    <select id="getHqDisposals"
+            parameterType="kr.swdl.foodingredientmanagement.dto.HqDisposalSerachFilterDTO"
+            resultType="kr.swdl.foodingredientmanagement.repository.vo.HQDisposalListVO">
+
+        SELECT
+        d.disposal_id AS disposalId,
+        d.disposal_req_at AS disposalReqAt,
+        s.store_name AS storeName,
+        i.ingredient_name AS ingredientName,
+        d.disposal_quantity AS disposalQuantity,
+        d.disposal_price AS disposalPrice,
+        d.disposal_type AS disposalType,
+        d.processing_method AS processingMethod,
+        d.disposal_status AS disposalStatus,
+        dai.check_at AS checkAt
+        FROM disposals d
+        LEFT OUTER JOIN order_details od
+        ON d.order_detail_id = od.order_detail_id
+        LEFT OUTER JOIN ingredients i
+        ON od.ingredient_id = i.ingredient_id
+        LEFT OUTER JOIN orders o
+        ON od.order_id = o.order_id
+        LEFT OUTER JOIN stores s
+        ON o.store_id = s.store_id
+        LEFT OUTER JOIN disposal_app_infos dai
+        ON dai.disposal_id = d.disposal_id
+
+        <where>
+            <!-- 담당 직영점 조회 범위 제한 -->
+            <choose>
+                <when test="storeIds != null and storeIds.size() > 0">
+                    AND s.store_id IN
+                    <foreach collection="storeIds"
+                             item="storeId"
+                             open="("
+                             separator=","
+                             close=")">
+                        #{storeId}
+                    </foreach>
+                </when>
+                <otherwise>
+                    AND 1 = 0
+                </otherwise>
+            </choose>
+            <!-- 직영점명 -->
+            <if test="storeName != null and storeName != ''">
+                AND s.store_name LIKE CONCAT('%', #{storeName}, '%')
+            </if>
+
+            <!-- 식재료명 -->
+            <if test="ingredientName != null and ingredientName != ''">
+                AND i.ingredient_name LIKE CONCAT('%', #{ingredientName}, '%')
+            </if>
+
+            <!-- 폐기 처리 상태 -->
+            <if test="disposalStatus != null and disposalStatus != ''">
+                AND d.disposal_status = #{disposalStatus}
+            </if>
+
+            <!-- 요청 시작일 -->
+            <if test="startDate != null and startDate != ''">
+                AND d.disposal_req_at &gt;= #{startDate}
+            </if>
+            <!-- 요청 종료일 -->
+            <if test="endDate != null and endDate != ''">
+                AND d.disposal_req_at &lt; DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+            </if>
+            <!-- 폐기 유형 -->
+            <if test="disposalType != null and disposalType != ''">
+                AND d.disposal_type = #{disposalType}
+            </if>
+            <!-- 폐기 처리 방식 -->
+            <if test="processingMethod != null and processingMethod != ''">
+                AND d.processing_method = #{processingMethod}
+            </if>
+        </where>
+        ORDER BY d.disposal_req_at
+        <choose>
+            <when test="sortType != null and sortType.equalsIgnoreCase('ASC')">
+                ASC
+            </when>
+            <otherwise>
+                DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="getCountByTodayDisposed" resultType="int">
+
+        SELECT COUNT(*)
+        FROM disposals
+        WHERE disposal_status IN ('승인', '완료')
+          AND disposal_app_at >= CURDATE()
+          AND CURDATE() + INTERVAL 1 DAY > disposal_app_at
+    </select>
+
+
+    <select id="getSumByTodayDisposedPrice" resultType="int">
+        SELECT IFNULL(SUM(disposal_price), 0)
+        FROM disposals AS d
+        WHERE disposal_status IN ('승인', '완료')
+          AND disposal_app_at >= CURDATE()
+          AND CURDATE() + INTERVAL 1 DAY > disposal_app_at
+    </select>
+
+    <select id="getCountNeedToConfirmByStoreId" resultType="int">
+        SELECT COUNT(*)
+        FROM disposals d,
+             order_details od,
+             orders o,
+             stores s,
+             disposal_app_infos dai
+        WHERE d.order_detail_id = od.order_detail_id
+          AND od.order_id = o.order_id
+          AND o.store_id = s.store_id
+          AND dai.disposal_id = d.disposal_id
+          AND -- 폐기 확인정보가 기리키는  폐기
+            s.store_id = #{storeId}
+          AND -- 직영점 일려번호와
+            d.disposal_status = '승인'
+          AND (dai.check_at IS NULL OR -- 폐기 확인이 안된 경우
+               dai.check_user_id IS NULL OR -- 폐기 확인이 안된 경우
+               dai.disposal_img IS NULL) -- 폐기 확인이 안된 경우
+    </select>
+
+    <select id="getStoreDisposals"
+            parameterType="kr.swdl.foodingredientmanagement.dto.StoreDisposalSerachFilterDTO"
+            resultType="kr.swdl.foodingredientmanagement.repository.vo.StoreDisposalListVO">
+
+        SELECT
+        d.disposal_id AS disposalId,
+        d.disposal_req_at AS disposalReqAt,
+        i.ingredient_name AS ingredientName,
+        d.disposal_quantity AS disposalQuantity,
+        d.disposal_price AS disposalPrice,
+        d.disposal_type AS disposalType,
+        d.processing_method AS processingMethod,
+        d.disposal_status AS disposalStatus,
+        dai.check_at AS checkAt
+        FROM disposals d
+        LEFT OUTER JOIN order_details AS od
+        ON d.order_detail_id = od.order_detail_id
+        LEFT OUTER JOIN ingredients i
+        ON od.ingredient_id = i.ingredient_id
+        LEFT OUTER JOIN orders AS o
+        ON od.order_id = o.order_id
+        LEFT OUTER JOIN stores s
+        ON o.store_id = s.store_id
+        LEFT OUTER JOIN disposal_app_infos dai
+        ON dai.disposal_id = d.disposal_id
+        <where>
+            s.store_id = #{storeId}
+            <if test="ingredientName != null and ingredientName.trim() != ''">
+                AND i.ingredient_name LIKE CONCAT('%', #{ingredientName}, '%')
+            </if>
+            <if test="disposalStatus != null and disposalStatus.trim() != ''">
+                AND d.disposal_status = #{disposalStatus}
+            </if>
+            <if test="startDate != null and startDate.trim() != ''
+                  and endDate != null and endDate.trim() != ''">
+                AND d.disposal_req_at &gt;= #{startDate}
+                AND d.disposal_req_at &lt; DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+            </if>
+            <if test="processingMethod != null and processingMethod.trim() != ''">
+                AND d.processing_method = #{processingMethod}
+            </if>
+        </where>
+        ORDER BY d.disposal_req_at
+        <choose>
+            <when test="sortType != null and sortType.trim().equalsIgnoreCase('ASC')">
+                ASC
+            </when>
+            <otherwise>
+                DESC
+            </otherwise>
+        </choose>
+
+    </select>
+
+    <select id="getStoreIdsByHQId">
+        SELECT store_id
+        FROM stores
+        WHERE user_id = #{userId}
+    </select>
+
+    <!-- 폐기 PK 기준 상세 조회 -->
+    <select id="getDisposalDetailByDisposalId"
+            resultType="kr.swdl.foodingredientmanagement.repository.vo.DisposalDetailVO">
+        SELECT
+        d.disposal_id AS disposalId,
+        d.order_detail_id AS orderDetailId,
+        d.disposal_unit AS disposalUnit,
+        d.disposal_status AS disposalStatus,
+
+        <!-- 폐기 정보 -->
+        s.store_name AS storeName,
+        i.ingredient_name AS ingredientName,
+        d.processing_method AS processingMethod,
+        d.disposal_quantity AS disposalQuantity,
+        i.order_unit AS orderUnit,
+
+        <!-- 폐기 요청 정보 -->
+        d.disposal_req_at AS disposalReqAt,
+        d.req_user_id AS reqUserId,
+        ru.user_name AS reqUserName,
+        ru.role AS reqUserRole,
+
+        <!-- 폐기 승인 정보 -->
+        d.disposal_app_at AS disposalAppAt,
+        dai.app_user_id AS appUserId,
+        au.user_name AS appUserName,
+        au.role AS appUserRole,
+
+        <!-- 폐기 유형 및 사유 -->
+        d.disposal_type AS disposalType,
+        d.disposal_reason AS disposalReason,
+        d.disposal_detail_reason AS disposalDetailReason,
+        d.reject_reason AS rejectReason,
+
+        <!-- 금액 정보 -->
+        od.supply_price AS supplyPrice,
+        od.supply_price * d.disposal_quantity
+        AS disposalPrice,
+
+        <!-- 폐기 확인 정보 -->
+        dai.disposal_app_info_id AS disposalAppInfoId,
+        dai.check_at AS checkAt,
+        dai.check_user_id AS checkUserId,
+        cu.user_name AS checkUserName,
+        cu.role AS checkUserRole,
+        dai.disposal_img AS disposalImg
+
+        FROM disposals AS d
+
+        INNER JOIN order_details AS od
+        ON d.order_detail_id = od.order_detail_id
+
+        INNER JOIN ingredients AS i
+        ON od.ingredient_id = i.ingredient_id
+
+        INNER JOIN orders AS o
+        ON od.order_id = o.order_id
+
+        INNER JOIN stores AS s
+        ON o.store_id = s.store_id
+
+        INNER JOIN users AS ru
+        ON d.req_user_id = ru.user_id
+
+        LEFT OUTER JOIN disposal_app_infos AS dai
+        ON d.disposal_id = dai.disposal_id
+
+        LEFT OUTER JOIN users AS au
+        ON dai.app_user_id = au.user_id
+
+        LEFT OUTER JOIN users AS cu
+        ON dai.check_user_id = cu.user_id
+
+        WHERE d.disposal_id = #{disposalId}
+    </select>
+
+
+    <!-- 요청 상태에서만 승인 또는 거절 -->
+    <update id="updateDisposalStatusToCompleted">
+        UPDATE disposals
+        SET disposal_status = '완료'
+        WHERE disposal_id = #{disposalId}
+    </update>
+
+
+    <!-- 직영점 확인해야하는 폐기 개수 -->
+    <select id="getCountNeedToUpdateAppInfoByStoreId">
+        SELECT COUNT(*)
+        FROM disposals d
+                 JOIN order_details od
+                      ON d.order_detail_id = od.order_detail_id
+                 JOIN orders o
+                      ON od.order_id = o.order_id
+        WHERE o.store_id = #{storeId}
+          AND d.disposal_status = '승인'
+    </select>
+
+    <!-- 요청상태의 폐기 -->
+    <select id="getCountPendingDisposalsByStoreIds" resultType="int">
+        SELECT COUNT(*)
+        FROM disposals d
+            JOIN order_details od
+                ON d.order_detail_id = od.order_detail_id
+            JOIN orders o
+                ON od.order_id = o.order_id
+        WHERE d.disposal_status = '요청'
+
+        <choose>
+            <when test="storeIds != null and storeIds.size() > 0">
+                AND o.store_id IN
+                <foreach collection="storeIds"
+                         item="storeId"
+                         open="("
+                         separator=","
+                         close=")">
+                    #{storeId}
+                </foreach>
+            </when>
+            <otherwise>
+                AND 1 = 0
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 담당 직영점의 금일 폐기 처리 건수 -->
+    <select id="getCountByTodayDisposedByStoreIds" resultType="int">
+        SELECT COUNT(*)
+        FROM disposals d
+        JOIN order_details od
+        ON d.order_detail_id = od.order_detail_id
+        JOIN orders o
+        ON od.order_id = o.order_id
+        WHERE d.disposal_status IN ('승인', '완료')
+        AND d.disposal_app_at >= CURDATE()
+        AND d.disposal_app_at &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+
+        <choose>
+            <when test="storeIds != null and storeIds.size() > 0">
+                AND o.store_id IN
+                <foreach collection="storeIds"
+                         item="storeId"
+                         open="("
+                         separator=","
+                         close=")">
+                    #{storeId}
+                </foreach>
+            </when>
+            <otherwise>
+                AND 1 = 0
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 담당 직영점의 금일 총폐기 금액 -->
+    <select id="getSumByTodayDisposedPriceByStoreIds" resultType="int">
+        SELECT IFNULL(SUM(d.disposal_price), 0)
+        FROM disposals d
+        JOIN order_details od
+        ON d.order_detail_id = od.order_detail_id
+        JOIN orders o
+        ON od.order_id = o.order_id
+        WHERE d.disposal_status IN ('승인', '완료')
+        AND d.disposal_app_at >= CURDATE()
+        AND d.disposal_app_at &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+
+        <choose>
+            <when test="storeIds != null and storeIds.size() > 0">
+                AND o.store_id IN
+                <foreach collection="storeIds"
+                         item="storeId"
+                         open="("
+                         separator=","
+                         close=")">
+                    #{storeId}
+                </foreach>
+            </when>
+            <otherwise>
+                AND 1 = 0
+            </otherwise>
+        </choose>
+    </select>
+
+</mapper>

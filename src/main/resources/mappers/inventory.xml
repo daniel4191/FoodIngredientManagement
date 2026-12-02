@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE mapper  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kr.swdl.foodingredientmanagement.repository.InventoryRepository">
+
+
+    <select id="getInventoryList" resultType="kr.swdl.foodingredientmanagement.repository.vo.InventoryListVO">
+        SELECT
+        s.store_id               AS storeId,
+        i.ingredient_id          AS ingredientId,
+        CAST(SUBSTRING_INDEX(
+        GROUP_CONCAT(od.order_detail_id ORDER BY od.store_at DESC), ',', 1
+        ) AS UNSIGNED)       AS orderDetailId,
+        s.store_name             AS storeName,
+        i.ingredient_name        AS ingredientName,
+        i.storage_type           AS storageType,
+        SUM(od.current_quantity) AS currentQuantity,
+        i.order_unit             AS orderUnit,
+        MAX(od.store_at)         AS storeAt,
+        MIN(iu.consumption_at)   AS consumptionAt,
+        u.user_name              AS userName
+        FROM order_details od
+        JOIN orders o      ON od.order_id      = o.order_id
+        JOIN stores s      ON o.store_id       = s.store_id
+        JOIN ingredients i ON od.ingredient_id = i.ingredient_id
+        LEFT JOIN (SELECT order_detail_id, MIN(consumption_at) AS consumption_at
+        FROM inventory_usages
+        GROUP BY order_detail_id) iu ON iu.order_detail_id = od.order_detail_id
+        LEFT JOIN users u  ON s.user_id        = u.user_id
+        WHERE od.current_quantity > 0
+        AND od.order_status = '승인'
+        AND od.store_at IS NOT NULL
+        <if test="ingredientName != null and ingredientName != ''">
+            AND i.ingredient_name LIKE CONCAT('%', #{ingredientName}, '%')
+        </if>
+        <if test="storeName != null and storeName != ''">
+            AND s.store_name LIKE CONCAT('%', #{storeName}, '%')
+        </if>
+        <if test="storeStartDate != null">
+            AND od.store_at &gt;= #{storeStartDate}
+        </if>
+        <if test="storeEndDate != null">
+            AND od.store_at &lt; DATE_ADD(#{storeEndDate}, INTERVAL 1 DAY)
+        </if>
+        GROUP BY s.store_id, s.store_name, i.ingredient_id, i.ingredient_name,
+        i.storage_type, i.order_unit, u.user_name
+        <trim prefix="HAVING" prefixOverrides="AND |OR ">
+            <if test="manageStartDate != null">
+                AND MIN(iu.consumption_at) &gt;= #{manageStartDate}
+            </if>
+            <if test="manageEndDate != null">
+                AND MIN(iu.consumption_at) &lt; DATE_ADD(#{manageEndDate}, INTERVAL 1 DAY)
+            </if>
+        </trim>
+        ORDER BY s.store_name, i.ingredient_name
+    </select>
+
+
+
+    <select id="getInventoryDetail" resultType="kr.swdl.foodingredientmanagement.repository.vo.InventoryListVO">
+        SELECT
+            s.store_id                  AS storeId,
+            i.ingredient_id             AS ingredientId,
+            s.store_name                AS storeName,
+            i.ingredient_name           AS ingredientName,
+            COALESCE((
+                         SELECT SUM(od.current_quantity)
+                         FROM order_details od
+                                  JOIN orders o ON od.order_id = o.order_id
+                         WHERE o.store_id        = s.store_id
+                           AND od.ingredient_id  = i.ingredient_id
+                           AND od.current_quantity > 0
+                           AND od.order_status   = '승인'
+                           AND od.store_at IS NOT NULL
+                     ), 0)                       AS currentQuantity,
+            i.order_unit                AS orderUnit,
+            i.capacity                  AS capacity,
+            i.capacity_unit             AS capacityUnit,
+            i.storage_type              AS storageType,
+            i.management_method         AS managementMethod,
+            i.expiration_period         AS expirationPeriod,
+            i.consumption_period        AS consumptionPeriod,
+            i.summer_consumption_period AS summerConsumptionPeriod,
+        (SELECT u.user_name FROM users u WHERE u.user_id = s.user_id) AS userName
+        FROM stores s
+                 CROSS JOIN ingredients i
+        WHERE s.store_id      = #{storeId}
+          AND i.ingredient_id = #{ingredientId}
+    </select>
+
+
+    <select id="getInventoryOrder" resultType="kr.swdl.foodingredientmanagement.repository.vo.InventoryOrderVO">
+        SELECT
+            od.order_detail_id                                            AS orderDetailId,
+            od.ingredient_id                                              AS ingredientId,
+            od.manufacture_at                                             AS manufactureAt,
+            DATE_ADD(od.manufacture_at, INTERVAL i.expiration_period DAY) AS expirationDate,
+            od.store_at                                                   AS storeAt,
+            od.order_quantity                                             AS orderQuantity,
+            i.order_unit                                                  AS orderUnit
+        FROM order_details od
+                 JOIN ingredients i ON od.ingredient_id = i.ingredient_id
+        WHERE od.order_detail_id = #{orderDetailId}
+          AND od.order_status    = '승인'
+          AND od.store_at IS NOT NULL
+
+    </select>
+
+
+    <select id="getInventoryUsageList" resultType="kr.swdl.foodingredientmanagement.repository.vo.InventoryUsageListVO">
+
+        SELECT
+            iu.consumption_at              AS consumptionAt,
+            iu.management_start_at    AS managementStartAt,
+            DATE(DATE_ADD(od.manufacture_at, INTERVAL i.expiration_period DAY))  AS expirationAt,
+            od.manufacture_at AS manufactureAt,
+            od.store_at AS storeAt,
+            od.order_quantity AS orderQuantity,
+            i.order_unit AS orderUnit,
+            iu.usage_quantity             AS usageQuantity
+        FROM inventory_usages iu
+                 JOIN order_details od ON iu.order_detail_id = od.order_detail_id
+                 JOIN orders o         ON od.order_id        = o.order_id
+                 JOIN ingredients i    ON od.ingredient_id   = i.ingredient_id
+        WHERE o.store_id       = #{storeId}
+          AND od.ingredient_id = #{ingredientId}
+        ORDER BY iu.management_start_at DESC;
+
+    </select>
+
+
+    <select id="getStoreInventoryList" resultType="kr.swdl.foodingredientmanagement.repository.vo.InventoryListVO">
+        SELECT
+        s.store_id          AS storeId,
+        i.ingredient_id     AS ingredientId,
+        s.store_name        AS storeName,
+        i.sub_category_name AS subCategoryName,
+        i.ingredient_name   AS ingredientName,
+        i.storage_type      AS storageType,
+        SUM(od.current_quantity) AS currentQuantity,
+        i.order_unit        AS orderUnit,
+        u.user_name         AS userName
+        FROM order_details od
+        JOIN orders o      ON od.order_id      = o.order_id
+        JOIN stores s      ON o.store_id       = s.store_id
+        JOIN users u       ON s.user_id        = u.user_id
+        JOIN ingredients i ON od.ingredient_id = i.ingredient_id
+        WHERE od.current_quantity > 0
+        AND od.order_status = '승인'
+        AND od.store_at IS NOT NULL
+        AND o.store_id = #{storeId}
+
+        <if test="subCategoryName != null and subCategoryName != ''">
+            AND i.sub_category_name = #{subCategoryName}
+        </if>
+        <if test="ingredientName != null and ingredientName != ''">
+            AND i.ingredient_name LIKE CONCAT('%', #{ingredientName}, '%')
+        </if>
+        GROUP BY s.store_id, s.store_name, i.ingredient_id, i.sub_category_name,
+        i.ingredient_name, i.storage_type, i.order_unit, u.user_name
+        ORDER BY i.sub_category_name, i.ingredient_name
+    </select>
+
+
+    <select id="findById" resultType="kr.swdl.foodingredientmanagement.repository.vo.OrderDetailVO">
+        SELECT
+            order_detail_id AS orderDetailId,
+            order_quantity AS orderQuantity,
+            supply_price AS supplyPrice,
+            manufacture_at AS manufactureAt,
+            store_at AS storeAt,
+            app_at AS appAt,
+            order_status AS orderStatus,
+            order_price AS orderPrice,
+            reject_reason AS rejectReason,
+            current_quantity AS currentQuantity,
+            order_id AS orderId,
+            ingredient_id AS ingredientId
+        FROM order_details
+        WHERE order_detail_id = #{orderDetailId}
+          AND order_status = '승인'
+    </select>
+
+
+    <update id="updateCurrentQuantityById">
+        UPDATE order_details
+        SET current_quantity = #{newQuantity}
+        WHERE order_detail_id = #{orderDetailId}
+    </update>
+
+    <select id="getSubCategoryList" resultType="String">
+        SELECT DISTINCT sub_category_name
+        FROM ingredients
+        ORDER BY sub_category_name
+    </select>
+
+    <!-- 폐기용: 직영점·식재료의 남은 수량이 있는 입고 건 목록 -->
+    <select id="getInventoryBatchList" resultType="kr.swdl.foodingredientmanagement.repository.vo.InventoryBatchVO">
+        SELECT
+        od.order_detail_id                                            AS orderDetailId,
+        od.manufacture_at                                             AS manufactureAt,
+        DATE_ADD(od.manufacture_at, INTERVAL i.expiration_period DAY) AS expirationDate,
+        od.store_at                                                   AS storeAt,
+        iu.consumption_at                                             AS consumptionAt,
+        od.order_quantity                                             AS orderQuantity,
+        od.current_quantity                                           AS currentQuantity,
+        i.order_unit                                                  AS orderUnit
+        FROM order_details od
+        JOIN orders o      ON od.order_id      = o.order_id
+        JOIN ingredients i ON od.ingredient_id = i.ingredient_id
+        LEFT JOIN (SELECT order_detail_id, MIN(consumption_at) AS consumption_at
+        FROM inventory_usages
+        GROUP BY order_detail_id) iu ON iu.order_detail_id = od.order_detail_id
+        WHERE o.store_id         = #{storeId}
+        AND od.ingredient_id   = #{ingredientId}
+        AND od.current_quantity > 0
+        AND od.order_status    = '승인'
+        AND od.store_at IS NOT NULL
+        ORDER BY od.store_at
+    </select>
+
+
+
+
+</mapper>
